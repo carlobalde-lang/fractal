@@ -724,6 +724,9 @@ const DEFAULTS = {
   // quality
   scale:0.69, aa:1, auto:1, targetFps:30
 };
+// mobile / touch-first devices: fluid off and a lighter render scale by default
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia('(pointer:coarse)').matches);
+if(IS_MOBILE){ DEFAULTS.fluid = 0; DEFAULTS.scale = 0.6; }
 const P = Object.assign({}, DEFAULTS);
 
 const GROUPS = [
@@ -1853,7 +1856,7 @@ function lgUniforms(){
    turned into a signed-distance texture in JS (Felzenszwalb distance transform) and handed to the
    same raymarched logo as before. Logo space: x half-width of the domain = 1.6, y half-height = 0.9. */
 const TL = { X0:1.6, Y0:0.9, sel:0, src:'text', selOrig:false, orig:{ s:0.8, x:0, y:0.42, touched:false }, drag:null, fit:1, autofit:true,
-  boxes:[{ text:'NOtME', font:'Anton', size:0.9, bold:false, italic:false, upper:false, ls:0.02, lh:1.1, align:'center', rot:0, x:0, y:0 }] };
+  boxes:[{ text:'Custom text', font:'Anton', size:0.5, bold:false, italic:false, upper:false, ls:0.02, lh:1.1, align:'center', rot:0, x:0, y:0 }] };
 try{ const s = JSON.parse(localStorage.getItem('fractalTextLogo') || 'null'); if(s && s.boxes && s.boxes.length){ TL.boxes = s.boxes; TL.src = s.src || 'text'; if(s.autofit === false) TL.autofit = false; if(s.orig) Object.assign(TL.orig, s.orig); } }catch(e){}
 const tlSave = () => { try{ localStorage.setItem('fractalTextLogo', JSON.stringify({ boxes:TL.boxes, src:TL.src, autofit:TL.autofit, orig:TL.orig })); }catch(e){} };
 const TL_SYS = ['Arial Black','Impact','Arial','Verdana','Trebuchet MS','Georgia','Times New Roman','Courier New','Palatino Linotype','Segoe UI','Bahnschrift','Consolas','Comic Sans MS','sans-serif','serif','monospace'];
