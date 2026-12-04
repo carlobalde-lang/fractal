@@ -57,6 +57,7 @@
   .ld-title{font-size:13px;font-weight:600;letter-spacing:.22em;color:#fff}
   .ld-bar{width:min(260px,70vw);height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
   .ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4aa8e0,var(--acc));border-radius:3px;transition:width .25s linear}
+  #ldLog{margin:4px 0 0;max-width:min(520px,92vw);max-height:40vh;overflow:hidden;text-align:left;white-space:pre-wrap;word-break:break-word;font:10.5px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;text-transform:none;color:#6f7f95}
   #ldMsg{font-size:11px;letter-spacing:.1em;color:#9fb3c8;min-height:1.4em}
   .mt{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:6px;color:var(--dim)}
   .mt i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
@@ -106,11 +107,13 @@
   <div class="ld-bar"><i id="ldBar"></i></div>
   <div id="ldMsg">Starting…</div>
   <small id="ldSub">first load compiles the GPU shaders, it can take a few seconds</small>
+  <pre id="ldLog"></pre>
 </div>
 <script>
 window.LD=(function(){
   var bar=document.getElementById('ldBar'),msg=document.getElementById('ldMsg'),sub=document.getElementById('ldSub'),el=document.getElementById('load');
-  var p=3,cap=20,t0=performance.now(),fin=false;
+  var p=3,cap=20,t0=performance.now(),fin=false,lg=document.getElementById('ldLog'),lines=[],liveTxt='';
+  function paint(){ lg.textContent=lines.concat(liveTxt?[liveTxt]:[]).join('\n'); }
   function draw(){ bar.style.width=p.toFixed(1)+'%'; }
   var iv=setInterval(function(){
     if(fin) return;
@@ -119,6 +122,8 @@ window.LD=(function(){
     if(s>6) sub.textContent='still compiling shaders ('+Math.floor(s)+'s) - next visits are usually faster';
   },100);
   return {
+    log:function(t){ var s=((performance.now()-t0)/1000).toFixed(1); lines.push('+'+s+'s  '+t); if(lines.length>14) lines.shift(); liveTxt=''; paint(); try{console.log('[load] +'+s+'s '+t);}catch(e){} },
+    live:function(t){ liveTxt=t; paint(); },
     set:function(c,m,min){ cap=c; if(min&&p<min){p=min;} if(m) msg.textContent=m; draw(); },
     done:function(){
       fin=true; clearInterval(iv); p=100; draw(); msg.textContent='Ready';
@@ -263,6 +268,7 @@ const canvas = document.getElementById('c');
 const errBox = document.getElementById('err');
 const fail = m => { errBox.style.display = 'flex'; errBox.textContent = m; };
 const gl = canvas.getContext('webgl2', { antialias:false, alpha:false, powerPreference:'high-performance', preserveDrawingBuffer:false });
+try{ const di = gl && gl.getExtension('WEBGL_debug_renderer_info'); LD.log('GPU: ' + (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl && gl.getParameter(gl.RENDERER))); }catch(e){}
 if (!gl) { fail('WebGL2 is not available in this browser, so the fractal shader cannot run.'); return; }
 
 /* ------------------------------------------------------------------ shaders */
@@ -829,10 +835,13 @@ gl.attachShader(prog, fsh);
 gl.bindAttribLocation(prog, 0, 'a');
 gl.linkProgram(prog);
 const pExt = gl.getExtension('KHR_parallel_shader_compile');
+LD.log('fractal shader submitted: ' + FS.split('\n').length + ' lines, ' + Math.round(FS.length/1024) + ' KB; parallel compile: ' + (pExt ? 'yes' : 'NO (page may freeze while linking)'));
 const loadEl = document.getElementById('load');
+let wlN = 0;
 function waitLink(){
   LD.set(68,'Compiling fractal shader');
-  if(pExt && !gl.getProgramParameter(prog, pExt.COMPLETION_STATUS_KHR)){ setTimeout(waitLink, 60); return; }
+  if(pExt && !gl.getProgramParameter(prog, pExt.COMPLETION_STATUS_KHR)){ wlN++; if(wlN % 8 === 0) LD.live('waiting for the GPU driver to finish compiling... (' + wlN + ' checks)'); setTimeout(waitLink, 60); return; }
+  LD.log('fractal shader compiled and linked');
   if(!gl.getProgramParameter(prog, gl.LINK_STATUS)){
     loadEl.style.display = 'none';
     fail('Shader error:\n\n' + (gl.getShaderInfoLog(fsh)||'') + '\n' + (gl.getShaderInfoLog(vsh)||'') + '\n' + (gl.getProgramInfoLog(prog)||''));
@@ -841,6 +850,7 @@ function waitLink(){
   boot();
 }
 function boot(){
+LD.log('starting engine');
 LD.set(88,'Building fluid simulation',70);
 gl.useProgram(prog);
 
@@ -1659,7 +1669,9 @@ function allocFluid(N){
 }
 try {
   if(!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) throw new Error('float render targets not supported');
+  LD.log('compiling fluid shaders');
   fluid.pr = buildFluidPrograms();
+  LD.log('fluid ready');
   allocFluid(FSIZES[P.fluidRes|0] || 64);
   fluid.ok = true;
 } catch(e){ fluid.err = String(e && e.message || e).slice(0, 160); fluid.ok = false; console.warn('fluid disabled:', fluid.err); }
@@ -3705,7 +3717,7 @@ function recFrame(){
 
 addEventListener('resize', resize);
 resize();
-requestAnimationFrame(t => { last = t; frame(t); requestAnimationFrame(() => LD.done()); });
+requestAnimationFrame(t => { last = t; frame(t); requestAnimationFrame(() => { LD.log('first frame drawn'); LD.done(); }); });
 }
 waitLink();
 }, 60);
