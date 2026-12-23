@@ -96,13 +96,25 @@
   body.split #c{border-radius:10px;box-shadow:0 0 0 1px var(--line)}
   body.split:not(.pv) #c, body.split:not(.pv) #hud, body.split:not(.pv) #cropFrame, body.split:not(.pv) #hint{visibility:hidden}
   /* control desk: the panel when the visual is in its own window. Sections are placed in columns by deskLayout() */
-  #dkTabs,#dkMeter{display:none}
+  #dkMeter{display:none}
+  #panel header{flex-wrap:wrap}
+  #dkTabs{order:5;flex:1 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  body:not(.split) #panel header{background:#0f121b;border-radius:14px 14px 0 0}
+  body:not(.split) #dkTabs button{padding:6px 2px;font-size:11.5px} body:not(.split) #dkTabs small{display:none}
+  .note{color:var(--dim);font-size:11px;line-height:1.4}
+  .pads{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .pads button{min-height:54px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;touch-action:none}
+  .pads small{font-weight:400;color:var(--dim)} .pads button.on{background:rgba(127,212,255,.38)}
+  #apE{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden} #apE i{display:block;height:100%;width:0;background:var(--acc)}
+  body.learn #panel [data-id], body.learn #panel [data-act]{outline:1px dashed rgba(127,212,255,.55);outline-offset:2px;border-radius:6px;cursor:crosshair}
+  body.learn #panel .lrn{outline:2px solid #ffd27f !important;background:rgba(255,210,127,.12)}
+  .mdrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center} .mdrow span{color:var(--dim);font-variant-numeric:tabular-nums}
   body.split #panel{inset:0 0 0 auto;width:100%;border:0;border-radius:0;padding:0;background:#090b11;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:13px;scrollbar-gutter:stable;transition:none}
   body.split.pv #panel{width:max(min(400px,92vw),55vw);border-left:1px solid var(--line)}
   body.split #btnHide, body.split #btnFull{display:none}
   body.split #panel header{margin:0;padding:10px 14px;background:#10131c;flex-wrap:wrap;gap:8px 14px;z-index:3}
   body.split #panel h1{flex:none} @media (max-width:900px){ body.split #panel h1{display:none} } body.split.pv #panel h1{display:none}
-  body.split #dkTabs{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+  body.split #dkTabs{order:0;display:flex;flex-wrap:wrap;gap:4px;flex:1}
   #dkTabs button{padding:8px 14px;font-weight:600;border-color:transparent;background:none;color:var(--dim)}
   #dkTabs button:hover{color:var(--txt);background:rgba(255,255,255,.07)}
   #dkTabs button.on{color:#fff;background:rgba(127,212,255,.2);border-color:rgba(127,212,255,.45)}
@@ -114,7 +126,7 @@
   #dkMeter em{font-style:normal;min-width:66px}
   body.split #btnPause{padding:8px 16px;min-width:76px}
   body.split #panel details.dk{position:absolute;margin:0}
-  body.split #panel details.dkoff{display:none}
+  #panel details.dkoff{display:none}
   body.split #panel button, body.split #panel select, body.split #panel .tlin{min-height:32px}
   body.split #panel .sqmini{min-height:28px}
   body.split #panel .grp{gap:11px}
@@ -283,6 +295,44 @@ window.LD=(function(){
       <div id="exStatus" style="color:var(--dim);font-size:11px;line-height:1.4"></div>
     </div>
   </details>
+  <details id="pdBox">
+    <summary>Pads</summary>
+    <div class="grp">
+      <div class="pads">
+        <button data-act="black">Blackout<small>B</small></button><button data-act="freeze">Freeze<small>X</small></button>
+        <button data-act="strobe">Strobe<small>S, hold</small></button><button data-act="drop">Drop<small>D</small></button>
+        <button data-act="burst">Logo burst<small>E</small></button><button data-act="grow">Regrow logo<small>G</small></button>
+      </div>
+      <div class="row" data-id="strobeHz"><label><span>Strobe flashes per second (max 3)</span><b></b></label><input type="range" id="pdHz" min="1" max="3" step="0.1" value="2.5"></div>
+      <div class="tlchk"><label><input type="checkbox" id="pdSync" checked>Strobe on the beat when the BPM is known</label></div>
+      <div class="note">The strobe never goes above 3 flashes per second: faster flashing can trigger photosensitive seizures. Warn the audience anyway.</div>
+    </div>
+  </details>
+  <details id="apBox">
+    <summary>Autopilot</summary>
+    <div class="grp">
+      <div class="tlchk"><label><input type="checkbox" id="apOn">Choose presets from the energy of the music</label></div>
+      <div id="apE"><i></i></div>
+      <div class="row"><label><span>New preset at least every</span></label><select id="apEvery"><option value="8">8 beats</option><option value="16">16 beats</option><option value="32" selected>32 beats</option><option value="64">64 beats</option></select></div>
+      <div class="row"><label><span>Transition</span></label><select id="apFade"><option value="0">Cut</option><option value="1">1 beat</option><option value="2">2 beats</option><option value="4" selected>4 beats</option><option value="8">8 beats</option></select></div>
+      <div class="tlchk"><label><input type="checkbox" id="apFx">Change the post FX too</label><label><input type="checkbox" id="apLooks">Use my looks too</label></div>
+      <div id="apStat" class="note"></div>
+    </div>
+  </details>
+  <details id="mdBox">
+    <summary>MIDI</summary>
+    <div class="grp">
+      <button id="mdOn">Connect MIDI</button>
+      <button id="mdLearn" disabled>Learn: assign a control</button>
+      <div id="mdStat" class="note">Works in Chrome, Edge and Firefox. Connect the controller, then press the button.</div>
+      <div id="mdList" style="display:grid;gap:5px"></div>
+      <button id="mdClear" style="display:none">Remove all assignments</button>
+    </div>
+  </details>
+  <details id="fxBox">
+    <summary>FX presets</summary>
+    <div class="grp"><div id="fxPre" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div class="note">Effects stay on when you change graphics preset, and are saved in My looks.</div></div>
+  </details>
   <div id="groups"></div>
   <div id="dkSpace"></div>
   <div class="grp" style="padding-top:12px;border-top:1px solid var(--line)">
@@ -374,15 +424,33 @@ uniform vec4  uLg2;   // tint hue, tint amount, kick, enabled
 uniform vec2  uLgExt; // half-size of the distance texture in logo units
 uniform vec4  uLg3;   // spectrum deform, edge glow, audio pulse, -
 uniform float uLgB[12]; // 12 spectrum bands, low -> high
+uniform float uMaskOut;  // 1 = alpha carries the logo coverage (used by the post FX)
+#ifdef XL
+// extended variant (compiled in the background, only used when needed): extra shapes, fly-through, logo materials
+uniform vec3  uW2;       // kifs, gyroid, quaternion julia
+uniform vec4  uKf;       // sectors, scale, offset y, offset z
+uniform mat3  uKR;
+uniform vec4  uGy;       // frequency, thickness, phase, detail
+uniform vec4  uQC;
+uniform float uQw;
+uniform vec4  uFly;      // on, scale, tunnel radius, far
+uniform vec4  uFlyW;     // path: freq x, freq y, amplitude, -
+uniform vec3  uFlyP;
+uniform mat3  uFlyM;
+uniform vec4  uMat;      // logo material (0 chrome, 1 glass, 2 liquid metal, 3 iridescent), index of refraction, strength, time
+#endif
 out vec4 outColor;
 
 vec4  gTrap;
 float gId;
 float gHitT;
 float gLg = 0.0;
+float gMask = 0.0;
 vec3  gBakeP;
 
 /* ---------- distance estimators ---------- */
+float smin(float a, float b, float k){ k = max(k,1e-4); float h = max(k-abs(a-b),0.0)/k; return min(a,b) - h*h*k*0.25; }
+float smax(float a, float b, float k){ return -smin(-a,-b,k); }
 float dBulb(vec3 p, out vec4 tr){
   vec3 z = p;
   vec3 c = mix(p, uC, uJulia);
@@ -426,6 +494,9 @@ float dBox(vec3 p0, out vec4 tr){
   }
   float d = (length(z.xyz) - abs(sc-1.0))/z.w - pow(abs(sc), float(1-n));
   d /= zoom;
+#ifdef XL
+  if(uFly.x > 0.5) return d;
+#endif
   return max(d, length(p0) - 1.85);
 }
 
@@ -433,6 +504,9 @@ float dMenger(vec3 p0, out vec4 tr){
   vec3 p = uTA*p0;
   vec3 q = abs(p) - vec3(1.0);
   float d = length(max(q,0.0)) + min(max(q.x, max(q.y,q.z)), 0.0);
+#ifdef XL
+  if(uFly.x > 0.5) d = -1.0;                              // endless sponge
+#endif
   float s = 1.0;
   tr = vec4(abs(p)*0.5, 0.2);
   int nm = min(uIter,7);
@@ -477,11 +551,73 @@ float dApol(vec3 p0, out vec4 tr){
     p *= k; scale *= k;
   }
   float d = 0.25*abs(p.y)/scale;
+#ifdef XL
+  if(uFly.x > 0.5) return d;
+#endif
   return max(d, length(p0) - 1.45);
 }
 
-float smin(float a, float b, float k){ k = max(k,1e-4); float h = max(k-abs(a-b),0.0)/k; return min(a,b) - h*h*k*0.25; }
-float smax(float a, float b, float k){ return -smin(-a,-b,k); }
+#ifdef XL
+// kaleidoscopic IFS: N-fold mirror sectors, then folded, rotated and scaled copies
+float dKifs(vec3 p0, out vec4 tr){
+  vec3 z = uTA*p0;
+  float sec = 6.2831853/uKf.x, r = length(z.xy);
+  float a = r > 1e-5 ? atan(z.y, z.x) : 0.0;
+  a = abs(mod(a + 0.5*sec, sec) - 0.5*sec);
+  z.xy = r*vec2(cos(a), sin(a));
+  z *= 1.15;
+  float s = 1.0, sc = uKf.y; tr = vec4(1e10);
+  vec3 off = vec3(1.0, uKf.z, uKf.w)*(sc - 1.0);
+  int n = min(uIter, 11);
+  for(int i=0;i<n;i++){
+    z = abs(z);
+    if(z.x<z.y) z.xy = z.yx;
+    if(z.x<z.z) z.xz = z.zx;
+    if(z.y<z.z) z.yz = z.zy;
+    z = uKR*z;
+    z = z*sc - off;
+    if(z.z < -0.5*off.z) z.z = -off.z - z.z;
+    s *= sc;
+    if(i < 4) tr = min(tr, vec4(abs(z), length(z))*(0.75 + 0.25*float(i)));
+  }
+  vec3 q = abs(z) - vec3(0.85);
+  float d = (length(max(q,0.0)) + min(max(q.x, max(q.y,q.z)), 0.0))/(s*1.15);
+  return uFly.x > 0.5 ? d : max(d, length(p0) - 1.7);
+}
+// gyroid membrane with a second, finer gyroid engraved in it
+float dGyro(vec3 p0, out vec4 tr){
+  vec3 p = uFly.x > 0.5 ? p0 : uTB*p0;
+  vec3 q = p*uGy.x; q.z += uGy.z;
+  float g = dot(sin(q), cos(q.zxy));
+  vec3 q2 = q*3.0;
+  float g2 = dot(sin(q2), cos(q2.yzx));
+  float d = (abs(g) - uGy.y - 0.16*uGy.w*g2)/(uGy.x*(1.75 + 0.9*uGy.w));
+  tr = vec4(0.5 + 0.33*g2, 0.5 + 0.5*sin(q.x*0.5), 0.5 + 0.5*sin(q.y*0.5), 0.45 + 0.16*g2 + 0.25*sin(0.5*(q.x + q.y + q.z)));
+  return uFly.x > 0.5 ? d : smax(d, length(p0) - 1.45, 0.06);
+}
+float dQuat(vec3 p0, out vec4 tr){
+  vec4 z = vec4(uTB*p0*0.95, uQw);
+  float dz = 1.0, r2 = dot(z,z); tr = vec4(1e10);
+  int n = min(uIter, 11);
+  for(int i=0;i<n;i++){
+    dz = 2.0*sqrt(r2)*dz;
+    z = vec4(z.x*z.x - dot(z.yzw,z.yzw), 2.0*z.x*z.yzw) + uQC;
+    r2 = dot(z,z);
+    tr = min(tr, vec4(abs(z.xyz), r2));
+    if(r2 > 16.0) break;
+  }
+  float r = sqrt(r2);
+  return max(0.5*r*log(max(r,1e-6))/max(dz,1e-6), length(p0) - 2.2)/0.95;
+}
+vec2 flyPath(float z){ return vec2(sin(z*uFlyW.x), cos(z*uFlyW.y))*uFlyW.z; }
+// repeats space for the shapes that are not periodic; lim keeps the ray from skipping into the next cell
+vec3 cell(vec3 p, float c, out float lim){
+  vec3 q = mod(p + 0.5*c, c) - 0.5*c;
+  lim = 0.5*c - max(abs(q.x), max(abs(q.y), abs(q.z))) + 0.22;
+  return q;
+}
+#endif
+
 
 void mixIn(int i, float w, float d, vec4 tr, inout float acc, inout float wsum, inout float res,
            inout float best, inout vec4 bTr, inout float bId, inout bool first){
@@ -509,13 +645,32 @@ float comb(vec3 p){
   float acc=0.0, wsum=0.0, res=0.0, best=0.0, bId=0.0;
   vec4 bTr = vec4(1.0), tr = vec4(1.0);
   bool first = true;
+#ifdef XL
+  float lim = 1e3; vec3 pp = p;
+  if(uFly.x > 0.5){ pp = uFlyM*(p - uCamPos)*uFly.y + uFlyP; p = cell(pp, 2.4, lim); }
+  #define PP pp
+#else
+  #define PP p
+#endif
   if(uW0.x>=0.002){ float d = dBulb(p,tr);   mixIn(0,uW0.x,d,tr,acc,wsum,res,best,bTr,bId,first); }
   if(uW0.y>=0.002){ float d = dBox(p,tr);    mixIn(1,uW0.y,d,tr,acc,wsum,res,best,bTr,bId,first); }
-  if(uW0.z>=0.002){ float d = dMenger(p,tr); mixIn(2,uW0.z,d,tr,acc,wsum,res,best,bTr,bId,first); }
+  if(uW0.z>=0.002){ float d = dMenger(PP,tr); mixIn(2,uW0.z,d,tr,acc,wsum,res,best,bTr,bId,first); }
   if(uW0.w>=0.002){ float d = dSierp(p,tr);  mixIn(3,uW0.w,d,tr,acc,wsum,res,best,bTr,bId,first); }
-  if(uW1  >=0.002){ float d = dApol(p,tr);   mixIn(4,uW1,  d,tr,acc,wsum,res,best,bTr,bId,first); }
+  if(uW1  >=0.002){ float d = dApol(PP,tr);   mixIn(4,uW1,  d,tr,acc,wsum,res,best,bTr,bId,first); }
+#ifdef XL
+  if(uW2.x>=0.002){ float d = dKifs(p,tr);  mixIn(5,uW2.x,d,tr,acc,wsum,res,best,bTr,bId,first); }
+  if(uW2.y>=0.002){ float d = dGyro(PP,tr); mixIn(6,uW2.y,d,tr,acc,wsum,res,best,bTr,bId,first); }
+  if(uW2.z>=0.002){ float d = dQuat(p,tr);  mixIn(7,uW2.z,d,tr,acc,wsum,res,best,bTr,bId,first); }
+#endif
   gTrap = bTr; gId = bId;
   if(first) return 1.0;
+#ifdef XL
+  if(uFly.x > 0.5){
+    float dd = min(uMode==0 ? acc/wsum : res, lim);
+    dd = smax(dd, uFly.z - length(pp.xy - flyPath(pp.z)), 0.08);      // the corridor the camera flies through
+    return dd/uFly.y;
+  }
+#endif
   return uMode==0 ? acc/wsum : res;
 }
 
@@ -569,6 +724,9 @@ float lgBand(float x){                                    // spectrum laid out a
 float dLogo(vec3 p){
   vec3 q = uLgR*(p - uLgP)*uLg0.x;                       // logo space: x half-width = 1
   vec2 EXT = uLgExt;
+#ifdef XL
+  if(uMat.x > 1.5 && uMat.x < 2.5) q.xy += 0.014*uMat.z*vec2(sin(q.y*9.0 + uMat.w*1.7), cos(q.x*7.0 - uMat.w*1.3));      // liquid metal: the outline sways
+#endif
   vec2 qc = clamp(q.xy, -EXT, EXT);
   float d2 = textureLod(uLgTex, qc/EXT*0.5 + 0.5, 0.0).r + length(q.xy - qc);
   float r = uLg0.z;
@@ -641,6 +799,10 @@ vec3 fractalMirror(vec3 p, vec3 n, vec3 rd){
   vec3 R = reflect(rd, n);
   R -= 2.0*dot(R, nf)*nf;
   vec3 o = p - nf*(2.0*uLg0.y/uLg0.x + 0.12);
+#ifdef XL
+  bool glass = uMat.x > 0.5 && uMat.x < 1.5;
+  if(glass){ R = refract(rd, n, 1.0/uMat.y); o = p + R*((2.0*uLg0.y/uLg0.x)/max(abs(dot(R,nf)), 0.3) + 0.03); }
+#endif
   float t = 0.0; bool hit = false;
   for(int i=0;i<36;i++){
     float d = comb(o + R*t);
@@ -648,6 +810,13 @@ vec3 fractalMirror(vec3 p, vec3 n, vec3 rd){
     t += d*0.85;
     if(t > 5.0) break;
   }
+#ifdef XL
+  if(!hit && glass){
+    if(uBgOn < 0.5) return sky(R)*1.6 + studio(R)*0.10;
+    vec2 off = (transpose(uCamRot)*(R - rd)).xy*0.45, bu = gl_FragCoord.xy/uRes;      // the background, bent and split into colours
+    return vec3(textureLod(uBgTex, bu + off*0.92, 0.0).r, textureLod(uBgTex, bu + off, 0.0).g, textureLod(uBgTex, bu + off*1.08, 0.0).b);
+  }
+#endif
   if(!hit) return studio(R)*0.6;
   float tcol = uColScale*(0.55*gTrap.w + 0.30*gTrap.y + 0.15*gTrap.x) + 0.08*length(o + R*t);
   return pow(pal(tcol), vec3(1.15))*(0.35 + 0.9*exp(-t*0.25))*1.5;
@@ -715,17 +884,23 @@ vec4 smokeVol(vec3 ro, vec3 rd, float t0, float t1){
 }
 
 vec3 render(vec2 uv){
-  gHitT = 0.0;
+  gHitT = 0.0; gMask = 0.0;
   vec3 rd = normalize(uCamRot*vec3(uv, uFocal));
   vec3 ro = uCamPos;
 
   float b = dot(ro,rd), cc = dot(ro,ro)-BOUND*BOUND, h = b*b-cc;
   vec3 bg = sky(rd);
   if(uBgOn > 0.5 && uProbe==0) bg = textureLod(uBgTex, uv*(0.5*uRes.y)/uRes + 0.5, 0.0).rgb;
-  bool bake = uProbe==2;
-  if(h<0.0 && !bake) return bg;
+  bool bake = uProbe==2, fly = false;
+#ifdef XL
+  fly = uFly.x > 0.5;
+#endif
+  if(h<0.0 && !bake && !fly) return bg;
   h = sqrt(max(h,0.0));
   float t = bake ? 0.0 : max(-b-h, 0.0), tmax = bake ? 1e9 : -b+h;
+#ifdef XL
+  if(fly && !bake){ t = 0.02; tmax = uFly.w; }
+#endif
   float tin = t;
 
   bool hit = false;
@@ -746,6 +921,7 @@ vec3 render(vec2 uv){
   if(uProbe==1) return vec3(0.0);
 
   vec3 halo = pal(0.72+0.1*sin(uTime*0.2))*uGlow*exp(-mind*38.0);
+  if(fly) halo *= 0.3;
   vec4 vol = vec4(0.0,0.0,0.0,1.0);
   if(uSmoke>0.0) vol = smokeVol(ro, rd, tin, hit ? t : tmax);
   if(!hit) return (bg + halo*0.9)*vol.a + vol.rgb;
@@ -753,6 +929,7 @@ vec3 render(vec2 uv){
   vec4 tr = gTrap;
   float tid = gId;
   float lgDom = gLg;
+  gMask = lgDom;
   vec3 p = ro + rd*t;
   float ne = eps*1.4;
   vec3 n = calcN(p, ne);
@@ -798,12 +975,30 @@ vec3 render(vec2 uv){
   float lgW = lgDom*uLg1.y;
   if(lgW > 0.002){
     vec3 tint = mix(vec3(1.0), pal(0.18 + uLg2.x), uLg2.y);
-    vec3 e = studio(reflect(rd, n))*uLg1.z*(1.0 + 0.4*uLg2.z);
-    vec3 fr2 = uLg1.w > 0.0 ? fractalMirror(p, n, rd) : vec3(0.0);
+    vec3 nn = n; bool seeThru = false;
+#ifdef XL
+    float mt = floor(uMat.x + 0.5);
+    seeThru = mt == 1.0;
+    if(mt == 2.0){                                         // liquid metal: slow waves run through the reflections
+      vec3 w = uLgR*(p - uLgP)*uLg0.x*3.2; float mtm = uMat.w*0.7;
+      w += 0.8*sin(w.yzx*1.3 + mtm); w += 0.5*sin(w.zxy*2.1 - mtm*1.3);
+      nn = normalize(n + (sin(w*1.7 + mtm)*uLgR)*0.34*uMat.z);
+      if(dot(nn,-rd) < 0.02) nn = normalize(nn - rd*(0.04 - dot(nn,rd)));
+    }
+    if(mt == 3.0){                                         // thin film: the hue depends on the viewing angle
+      vec3 w = uLgR*(p - uLgP)*uLg0.x;
+      float ph = 1.35*ndv + 0.22*w.x + 0.10*sin(w.y*4.0 + uMat.w*0.6) + uMat.w*0.03 + uLg2.x;
+      vec3 film = 0.5 + 0.5*cos(6.28318*(ph*vec3(1.0,1.12,1.27) + vec3(0.0,0.33,0.67)));
+      tint = mix(tint, film*film*1.7 + 0.12, clamp(uMat.z, 0.0, 1.0));
+    }
+#endif
+    vec3 e = studio(reflect(rd, nn))*uLg1.z*(1.0 + 0.4*uLg2.z);
+    vec3 fr2 = (uLg1.w > 0.0 || seeThru) ? fractalMirror(p, nn, rd) : vec3(0.0);
     float fl = 0.15 + 0.85*pow(1.0-ndv, 3.0);
     vec3 chrome = tint*(e*(1.0 - 0.55*uLg1.w) + fr2*uLg1.w*(1.0 + 0.8*fl));
     chrome += keyCol*uKey*uSpec*pow(ndh, 220.0)*3.0*(1.0 + uLg2.z)*sh;
-    chrome *= 0.55 + 0.45*ao;
+    if(seeThru) chrome = fr2*mix(vec3(0.92), tint, 0.5) + tint*e*(0.06 + 0.94*pow(1.0-ndv, 4.0))*0.9 + keyCol*uKey*uSpec*pow(ndh, 260.0)*4.0;
+    else chrome *= 0.55 + 0.45*ao;
     col = mix(col, chrome, lgW);
     if(uLg3.y > 0.001 && uLg3.z > 0.001){                  // audio edge glow, colour sweeps along the logo
       vec3 lq = uLgR*(p - uLgP)*uLg0.x;
@@ -821,6 +1016,7 @@ vec3 render(vec2 uv){
   col += halo*0.35;
 
   float fogA = 1.0 - exp(-t*t*uFog*0.035);
+  if(fly) fogA = max(fogA, smoothstep(0.45*tmax, 0.97*tmax, t))*(1.0 - 0.8*lgDom);
   col = mix(col, bg, clamp(fogA,0.0,1.0));
   col = col*vol.a + vol.rgb;
   return col;
@@ -841,7 +1037,7 @@ void main(){
   }
   bool pr = uProbe!=0;
   int ns = pr ? 1 : uAA*uAA;
-  vec3 acc = vec3(0.0);
+  vec3 acc = vec3(0.0); float msk = 0.0;
   for(int s=0;s<ns;s++){
     vec2 uv;
     if(pr){ uv = uProbeUV; }
@@ -850,7 +1046,7 @@ void main(){
       vec2 off = (vec2(float(j),float(k))+0.5)/float(uAA) - 0.5;
       uv = (gl_FragCoord.xy + off - 0.5*uRes)/(0.5*uRes.y);
     }
-    acc += render(uv);
+    acc += render(uv); msk += gMask;
   }
   if(pr){
     if(uProbe==2){ outColor = vec4(gHitT,0.0,0.0,1.0); return; }
@@ -867,12 +1063,12 @@ void main(){
   col *= 0.55 + 0.45*pow(16.0*q.x*q.y*(1.0-q.x)*(1.0-q.y), 0.18);
   col = pow(col, vec3(1.0/2.2));
   col += (hash(gl_FragCoord.xy + fract(uTime))-0.5)/255.0;
-  outColor = vec4(col, 1.0);
+  outColor = vec4(col, mix(1.0, clamp(msk/float(ns), 0.0, 1.0), uMaskOut));
 }`;
 
 function mk(type, src){ const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; }
 const vsh = mk(gl.VERTEX_SHADER, VS), fsh = mk(gl.FRAGMENT_SHADER, FS);
-const prog = gl.createProgram();
+let prog = gl.createProgram();
 gl.attachShader(prog, vsh);
 gl.attachShader(prog, fsh);
 gl.bindAttribLocation(prog, 0, 'a');
@@ -908,8 +1104,30 @@ const U = {};
  'uW0','uW1','uMode','uSmooth','uTA','uTB','uBoxScale','uApolS','uTypeHue',
  'uShSteps','uAOSteps','uFour','uVelTex','uDyeTex','uFN','uFCols','uFL','uFAtlas','uFlowWarp','uSmoke','uVolSteps','uSqP','uSqD','uSqOn','uSqSigma','uSqBulge','uSqLip','uProbe','uProbeUV',
  'uIter','uSteps','uAA','uPalette','uDetail','uStepScale','uL','uKey','uShadow','uAO','uSpec','uRim','uGlow','uFog',
- 'uExposure','uHue','uSat','uColScale','uContrast','uTime','uLgTex','uLgR','uLgP','uLg0','uLg1','uLg2','uLgExt','uLg3','uLgB','uBgTex','uBgOn']
+ 'uExposure','uHue','uSat','uColScale','uContrast','uTime','uLgTex','uLgR','uLgP','uLg0','uLg1','uLg2','uLgExt','uLg3','uLgB','uBgTex','uBgOn',
+ 'uMaskOut','uW2','uKf','uKR','uGy','uQC','uQw','uFly','uFlyW','uFlyP','uFlyM','uMat']
  .forEach(n => U[n] = gl.getUniformLocation(prog, n));
+
+/* extended shader variant: same source with XL defined. It is compiled in the background, so the page still opens as fast as before */
+const XL = { prog:null, loc:null, base:{ prog, loc:Object.assign({}, U) }, on:false, state:0, err:'', fsh:null, vsh:null, t0:0 };
+function xlStart(){
+  if(XL.state) return; XL.state = 1; XL.t0 = performance.now();
+  XL.vsh = mk(gl.VERTEX_SHADER, VS); XL.fsh = mk(gl.FRAGMENT_SHADER, FS.replace('#version 300 es', '#version 300 es\n#define XL 1'));
+  const p = XL.prog = gl.createProgram(); gl.attachShader(p, XL.vsh); gl.attachShader(p, XL.fsh); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+}
+function xlReady(){
+  if(XL.state === 2) return true;
+  if(XL.state !== 1 || (pExt && !gl.getProgramParameter(XL.prog, pExt.COMPLETION_STATUS_KHR))) return false;
+  if(!gl.getProgramParameter(XL.prog, gl.LINK_STATUS)){ XL.state = 3; XL.err = gl.getShaderInfoLog(XL.fsh) || gl.getProgramInfoLog(XL.prog) || 'link error'; console.warn('extended shader:', XL.err); return false; }
+  XL.loc = {}; Object.keys(U).forEach(n => { XL.loc[n] = gl.getUniformLocation(XL.prog, n); });
+  gl.useProgram(XL.prog); gl.uniform1i(XL.loc.uVelTex, 6); gl.uniform1i(XL.loc.uDyeTex, 7); gl.uniform1i(XL.loc.uLgTex, 14); gl.uniform1i(XL.loc.uBgTex, 15);
+  gl.useProgram(prog); XL.state = 2; console.log('[load] extended shader ready in ' + Math.round(performance.now() - XL.t0) + ' ms'); return true;
+}
+function xlUse(want){                  // called once per frame, before the uniforms are set
+  if(want) xlStart();
+  const on = want && xlReady(); if(on === XL.on) return on;
+  XL.on = on; const v = on ? XL : XL.base; prog = v.prog; Object.assign(U, v.loc); gl.useProgram(prog); return on;
+}
 
 /* ---------------------------------------------------------------- parameters */
 const DEFAULTS = {
@@ -937,6 +1155,17 @@ const DEFAULTS = {
   // background (animated, audio-reactive; 0 = off)
   kmOn:0, kmMode:0, kmEvery:0, kmAmt:1, kmAtt:0.1, kmRel:0.7,
   bgStyle:0, bgOpt:0, bgSpeed:0.6, bgReact:1, bgBright:1, bgHue:0, bgFollow:0, bgP1:0.8, bgP2:0.9, bgQ:1,
+  // extra shapes
+  wKifs:0, wGyro:0, wQuat:0, kfN:6, kfScale:2.8, kfY:0.9, kfZ:0.45, kfRot:0.08, kfRotAmp:0.12, gyFreq:4.2, gyThick:0.22, gyDetail:0.35, gyFlow:0.4, qjSeed:1, qjAmp:0.6, qjW:0,
+  // fly-through
+  flyOn:0, flySpeed:0.7, flyKick:0.6, flyScale:0.8, flyTun:0.34, flyCurve:0.45, flyRoll:0.12, flyFar:9,
+  // logo material, particles, growth
+  lgMat:0, lgIor:1.35, lgMatAmt:0.8,
+  lpOn:0, lpSolid:2, lpCount:1, lpSize:1.6, lpBright:1, lpGather:0.7, lpTurb:0.12, lpFluid:0.2, lpKick:0.3, lpDrop:1, lpBack:2.5,
+  rdOn:0, rdWhere:0, rdType:0, rdSpeed:1, rdReach:0.45, rdAmt:0.9, rdRelief:0.7, rdKick:0.6, rdBass:0.8, rdBands:0.7, rdWave:0.9, rdSway:0.6, rdFollow:0.7, rdDrop:1,
+  // post FX
+  fxFb:0, fxFbMode:0, fxFbZoom:0.35, fxFbRot:0.1, fxFbHue:0.05, fxFbKick:0.6, fxKal:0, fxKalN:6, fxKalAng:0, fxKalSpin:0.05, fxKalZoom:1, fxKalKick:0.3, fxClean:1,
+  fxBloom:0, fxBlThr:0.45, fxBlRad:0.6, fxBlKick:0.5, fxLook:0, fxLkMix:1, fxLkSize:7, fxLkCon:0.3, fxC1:0x14062e, fxC2:0xff7a4d, fxCA:0, fxCAKick:0.5, fxGrain:0,
   // quality
   scale:0.69, aa:0, auto:1, targetFps:30
 };
@@ -1004,6 +1233,9 @@ const GROUPS = [
     ['wMenger','Menger sponge',0,1,0.01],
     ['wSierp','Sierpinski tetrahedron',0,1,0.01],
     ['wApol','Apollonian spheres',0,1,0.01],
+    ['wKifs','KIFS crystal / mandala',0,1,0.01],
+    ['wGyro','Gyroid membrane',0,1,0.01],
+    ['wQuat','Quaternion Julia',0,1,0.01],
     ['mode','Combine mode',['Blend (morph between shapes)','Smooth union','Smooth intersection','Carve (first minus the rest)']],
     ['smooth','Blend smoothness',0.005,0.6,0.005],
     ['cross','Auto cross-morph (weights breathe)',0,1,0.01],
@@ -1026,6 +1258,21 @@ const GROUPS = [
     ['foldSoft','Fold softness',0,0.3,0.005],
     ['twistBase','Bulb twist (base)',-0.4,0.4,0.001],
     ['twistAmp','Bulb twist morph',0,0.3,0.001],
+  ]},
+  { name:'KIFS, gyroid, quaternion', note:'These act on the three shapes with the same name in Fractal mix.', items:[
+    ['kfN','KIFS: symmetry (mirror sectors)',2,12,1],
+    ['kfScale','KIFS: scale',1.6,3.4,0.01],
+    ['kfY','KIFS: offset Y',0,1,0.005],
+    ['kfZ','KIFS: offset Z',0,1,0.005],
+    ['kfRot','KIFS: fold rotation',-1.6,1.6,0.005],
+    ['kfRotAmp','KIFS: rotation morph',0,1,0.005],
+    ['gyFreq','Gyroid: density',1.5,10,0.01],
+    ['gyThick','Gyroid: wall thickness',0.02,1.1,0.005],
+    ['gyDetail','Gyroid: engraved detail',0,1,0.01],
+    ['gyFlow','Gyroid: flow speed',0,3,0.01],
+    ['qjSeed','Quaternion: shape',0,7,0.01],
+    ['qjAmp','Quaternion: shape morph',0,2,0.01],
+    ['qjW','Quaternion: 4D slice',-0.8,0.8,0.005],
   ]},
   { name:'Squish (stress ball)', open:true, items:[
     ['squish','Press & hold the shape to squish it','check'],
@@ -1072,6 +1319,16 @@ const GROUPS = [
     ['dist','Distance',1.1,7,0.01],
     ['orbit','Auto-orbit speed',-0.6,0.6,0.01],
   ]},
+  { name:'Fly-through', note:'The camera travels inside an endless version of the current shapes. The fluid is paused while flying.', items:[
+    ['flyOn','Fly inside the fractal','check'],
+    ['flySpeed','Speed',0,3,0.01],
+    ['flyKick','Kick boosts the speed',0,2,0.01],
+    ['flyScale','Zoom out (more structure in view)',0.3,2,0.01],
+    ['flyTun','Corridor width',0.12,0.9,0.005],
+    ['flyCurve','Curves',0,1.2,0.01],
+    ['flyRoll','Roll speed',-1,1,0.01],
+    ['flyFar','View distance',4,16,0.1],
+  ]},
   { name:'Lighting', items:[
     ['az','Light azimuth',-3.1416,3.1416,0.01],
     ['el','Light elevation',-0.2,1.5,0.01],
@@ -1091,6 +1348,74 @@ const GROUPS = [
     ['hueDrift','Hue drift (animated)',0,1,0.01],
     ['sat','Saturation',0,1.5,0.01],
     ['colScale','Color scale',0.2,3,0.01],
+  ]},
+  { name:'Logo material', items:[
+    ['lgMat','Material',['Chrome','Glass (refraction)','Liquid metal','Iridescent film']],
+    ['lgMatAmt','Material strength (liquid, iridescent)',0,1.5,0.01],
+    ['lgIor','Glass: refraction',1.02,2,0.005],
+  ]},
+  { name:'Logo particles', note:'The logo as a cloud of points: it bursts on the drop and comes back together. Change the text and the points fly to the new letters.', items:[
+    ['lpOn','Enable particles','check'],
+    ['lpSolid','Solid logo',['Keep it under the particles','Hide it (particles only)','Dissolve it when they burst']],
+    ['lpCount','Particles',['16 000','65 000','262 000 (strong GPU)']],
+    ['lpSize','Point size',0.5,6,0.05],
+    ['lpBright','Brightness',0,2,0.01],
+    ['lpGather','Pull back to the letters',0.05,1,0.01],
+    ['lpTurb','Turbulence',0,1.5,0.01],
+    ['lpFluid','Carried by the fluid',0,2,0.01],
+    ['lpKick','Kick shakes them',0,2,0.01],
+    ['lpDrop','Burst strength (drop / pad E)',0,2,0.01],
+    ['lpBack','Time to come back together (s)',0.3,8,0.05],
+  ]},
+  { name:'Logo growth', note:'Reaction-diffusion: organic patterns that grow out of the letters.', items:[
+    ['rdOn','Enable growth','check'],
+    ['rdWhere','Where it grows',['Around the letters','On the letters','Both']],
+    ['rdType','Pattern',['Coral','Maze','Cells','Worms']],
+    ['rdSpeed','Growth speed',0,2,0.01],
+    ['rdReach','Reach from the letters',0.05,1.2,0.01],
+    ['rdAmt','Opacity',0,1,0.01],
+    ['rdRelief','Relief',0,1.5,0.01],
+    ['rdBass','Bass → thickness',0,2,0.01],
+    ['rdBands','Spectrum → thickness and color along the logo',0,1.5,0.01],
+    ['rdWave','Kick → wave of light from the letters',0,2,0.01],
+    ['rdSway','Mids → sway',0,2,0.01],
+    ['rdFollow','Energy of the track → reach and growth',0,1,0.01],
+    ['rdKick','Kick → brightness',0,2,0.01],
+    ['rdDrop','Restart the growth on the drop','check'],
+  ]},
+  { name:'Feedback / echo', items:[
+    ['fxFb','Amount (0 = off)',0,0.98,0.005],
+    ['fxFbMode','Mode',['Lighten','Blend','Add']],
+    ['fxFbZoom','Zoom',-1.5,1.5,0.01],
+    ['fxFbRot','Rotation',-1.5,1.5,0.01],
+    ['fxFbHue','Hue drift in the trails',0,1,0.01],
+    ['fxFbKick','Kick snaps the zoom',0,2,0.01],
+  ]},
+  { name:'Kaleidoscope', items:[
+    ['fxKal','Type',['Off','Kaleidoscope','Mirror left / right','Mirror 4 ways']],
+    ['fxKalN','Sectors',2,12,1],
+    ['fxKalAng','Angle',0,1,0.005],
+    ['fxKalSpin','Spin',-1,1,0.01],
+    ['fxKalZoom','Zoom',0.4,2.5,0.01],
+    ['fxKalKick','Kick turns it',0,2,0.01],
+    ['fxClean','Keep the logo clean (outside kaleidoscope and echo)','check'],
+  ]},
+  { name:'Bloom', items:[
+    ['fxBloom','Amount (0 = off)',0,2,0.01],
+    ['fxBlThr','Threshold',0,1,0.01],
+    ['fxBlRad','Radius',0,1,0.01],
+    ['fxBlKick','Kick pumps it',0,2,0.01],
+  ]},
+  { name:'Print & color looks', items:[
+    ['fxLook','Look',['Off','CMYK halftone','1-bit dithering','Duotone','Duotone halftone']],
+    ['fxLkMix','Mix',0,1,0.01],
+    ['fxLkSize','Dot / pixel size',2,30,0.5],
+    ['fxLkCon','Look contrast',0,1,0.01],
+    ['fxC1','Dark color (1-bit, duotone)','color'],
+    ['fxC2','Light color (1-bit, duotone)','color'],
+    ['fxCA','Chromatic aberration',0,1,0.005],
+    ['fxCAKick','Kick splits the colors',0,2,0.01],
+    ['fxGrain','Film grain',0,1,0.01],
   ]},
   { name:'Quality', items:[
     ['scale','Render scale',0.25,1.5,0.01],
@@ -1121,7 +1446,16 @@ const PRESETS = {
   'Carved Bulb':     {wBulb:1, wMenger:0.9, mode:3, smooth:0.05, cross:0.3, tumble:0.5, iter:8, powerBase:8, palette:1, hue:0.1, spec:1.0, colScale:1.4},
   'Pearl Foam':      {wBulb:0.7, wApol:1, mode:2, smooth:0.08, apolS:1.3, palette:2, hue:0.95, spec:1.5, rim:1.3, glow:0.3, colScale:0.8, fog:0.15},
   'Fractal Zoo':     {wBulb:0.8, wBox:0.7, wMenger:0.6, wSierp:0.6, wApol:0.6, mode:0, cross:1, tumble:0.9, speed:0.9, iter:8, palette:0, typeHue:0.8, glow:1.0, colScale:1.3},
+  'Kifs Mandala':    {wBulb:0, wKifs:1, kfN:10, kfScale:2.6, kfY:1, kfZ:0.4, kfRot:0, kfRotAmp:0.07, iter:9, tumble:0.35, palette:0, hue:0.12, spec:1.2, rim:0.9, glow:0.6, colScale:1.5},
+  'Star Forge':      {wBulb:0, wKifs:1, kfN:8, kfScale:2.5, kfY:0.25, kfZ:0.9, kfRot:0.15, kfRotAmp:0.2, iter:10, tumble:0.6, palette:1, hue:0.05, spec:1.1, glow:1.1, colScale:1.7},
+  'Gyroid Silk':     {wBulb:0, wGyro:1, gyFreq:4.2, gyThick:0.22, gyDetail:0.2, gyFlow:0.4, tumble:0.4, palette:2, hue:0.1, spec:1.3, rim:1.1, glow:0.4, colScale:0.9},
+  'Living Membrane': {wBulb:0.9, wGyro:1, mode:2, smooth:0.12, gyFreq:6.5, gyThick:0.45, gyDetail:0.6, gyFlow:0.8, powerBase:6, powerAmp:2.5, palette:0, hue:0.45, spec:1.2, rim:1.0, glow:0.8, colScale:1.2},
+  'Quaternion Drift':{wBulb:0, wQuat:1, qjSeed:1, qjAmp:0.8, iter:10, tumble:0.5, palette:0, hue:0.7, spec:1.5, rim:1.2, glow:0.5, colScale:0.8},
+  'Pearl Quaternion':{wBulb:0, wQuat:1, qjSeed:4.3, qjAmp:1.2, iter:9, tumble:0.8, palette:3, hue:0.02, spec:1.6, rim:1.3, glow:0.3, colScale:1.1},
 };
+const PRESET_ENERGY = { 'Abyssal Bloom':0.35,'Solar Ember':0.5,'Glass Coral':0.3,'Void Lattice':0.6,'Hybrid Reactor':0.75,'Crystal Cathedral':0.5,'Soap Foam':0.2,'Neon Tunnel':0.9,'Frozen Spires':0.45,'Bubble Garden':0.2,
+  'Molten Core':0.85,'Alien Coral':0.55,'Menger Dream':0.6,'Deep Sea Bloom':0.15,'Glitch Crystal':0.95,'Plasma Storm':1,'Gold Reliquary':0.4,'Carved Bulb':0.65,'Pearl Foam':0.1,'Fractal Zoo':0.9,
+  'Kifs Mandala':0.7,'Star Forge':0.9,'Gyroid Silk':0.25,'Living Membrane':0.7,'Quaternion Drift':0.2,'Pearl Quaternion':0.35 };
 
 /* ----------------------------------------------------------------------- UI */
 const groupsEl = document.getElementById('groups');
@@ -1134,8 +1468,15 @@ GROUPS.forEach(g => {
   const det = document.createElement('details');
   det.innerHTML = '<summary>'+g.name+'</summary>';
   const box = document.createElement('div'); box.className = 'grp'; det.appendChild(box);
+  if(g.note){ const n = document.createElement('div'); n.className = 'note'; n.textContent = g.note; box.appendChild(n); }
   g.items.forEach(it => {
-    const [id, label] = it; const row = document.createElement('div');
+    const [id, label] = it; const row = document.createElement('div'); row.dataset.id = id;
+    if(it[2] === 'color'){
+      row.className = 'row col'; row.innerHTML = '<label><span>'+label+'</span></label><input type="color">';
+      const inp = row.querySelector('input'), sync = () => { inp.value = '#' + ((P[id] & 0xffffff) >>> 0).toString(16).padStart(6, '0'); };
+      inp.addEventListener('input', () => { P[id] = parseInt(inp.value.slice(1), 16); });
+      controls[id] = { set:v => { P[id] = v; sync(); } }; sync(); box.appendChild(row); return;
+    }
     if(it[2] === 'check'){
       row.className = 'row chk';
       row.innerHTML = '<input type="checkbox" id="c_'+id+'"><label for="c_'+id+'" style="margin:0;color:inherit">'+label+'</label>';
@@ -1168,19 +1509,25 @@ GROUPS.forEach(g => {
 });
 canvas.classList.toggle('squish', !!P.squish);
 
-function applyParams(o){ Object.keys(o).forEach(k => { P[k] = o[k]; if(controls[k]) controls[k].set(o[k]); }); }
+// while a frame is running the audio has pushed a few values away from their base: move the base too, or the change is lost at the end of the frame
+function applyParams(o){ Object.keys(o).forEach(k => {
+  const d = AU.base && k in AU.base ? P[k] - AU.base[k] : 0;
+  P[k] = o[k]; if(controls[k]) controls[k].set(o[k]);
+  if(AU.base && k in AU.base){ AU.base[k] = o[k]; P[k] = o[k] + d; }
+}); }
 
 /* ------------------------------------------------ looks: user presets, share link, blend */
 const KEEP = ['fluid','fluidRes','smokeSteps','pIter','fluidSpeed','squish','press','sqRadius','bulge','stiff','jelly','scale','aa','auto','targetFps','dist','fov','orbit','aGain','aSmooth','aBass','aSquish','aMid','aHigh','aKick','aThr','aAuto','aBeats','lgOn','lgMode','lgMorph','lgCycle','lgMin','lgMax','lgHold','lgBeat','lgSize','lgX','lgY','lgZ','lgThick','lgRound','lgYaw','lgPitch','lgRoll','lgSpin','lgSwing','lgSwingSpd','lgFloat','lgFollow','lgIntro','lgChrome','lgRefl','lgEnv','lgTint','lgHue','lgBand','lgEdge','lgDrop','lgCycleB'];
-KEEP.push(...Object.keys(DEFAULTS).filter(k => /^(bg|km)[A-Z]/.test(k)));   // the background and the kick morph are not part of a look
+KEEP.push(...Object.keys(DEFAULTS).filter(k => /^(bg|km|lp|rd)[A-Z]/.test(k)), 'lgMat', 'lgIor', 'lgMatAmt');   // background, kick morph and logo effects are not part of a look
+const PRE_KEEP = Object.keys(DEFAULTS).filter(k => /^(fx|fly)[A-Z]/.test(k));   // post FX and fly-through: saved in looks, left alone by the graphics presets
 const LOOK_KEYS = Object.keys(DEFAULTS).filter(k => !KEEP.includes(k));
 const LINK_KEYS = LOOK_KEYS.concat(['dist','fov','orbit']);
 const DISCRETE = new Set(), RANGE = {};
 GROUPS.forEach(g => g.items.forEach(it => {
-  if(it[2] === 'check' || Array.isArray(it[2])) DISCRETE.add(it[0]);
+  if(it[2] === 'check' || it[2] === 'color' || Array.isArray(it[2])) DISCRETE.add(it[0]);
   else RANGE[it[0]] = [it[2], it[3]];
 }));
-function presetParams(name){ const base = Object.assign({}, DEFAULTS); KEEP.forEach(k => { base[k] = P[k]; }); return Object.assign(base, PRESETS[name]); }
+function presetParams(name){ const base = Object.assign({}, DEFAULTS); KEEP.concat(PRE_KEEP).forEach(k => { base[k] = P[k]; }); return Object.assign(base, PRESETS[name]); }
 // keep only known look keys, numeric and inside the slider range (links and imported files are untrusted)
 function lkClean(o, keys){
   const out = {}; if(!o || typeof o !== 'object') return out;
@@ -1265,7 +1612,7 @@ lkRender();
 const FADE = { on:false, t:0, dur:0, from:{}, to:{} };
 function fadeStart(tgt, dur){
   FADE.from = {}; FADE.to = {};
-  Object.keys(tgt).forEach(k => { if(typeof tgt[k] === 'number' && typeof P[k] === 'number' && tgt[k] !== P[k]){ FADE.from[k] = P[k]; FADE.to[k] = tgt[k]; } });
+  Object.keys(tgt).forEach(k => { if(typeof tgt[k] === 'number' && typeof P[k] === 'number' && tgt[k] !== P[k]){ FADE.from[k] = AU.base && k in AU.base ? AU.base[k] : P[k]; FADE.to[k] = tgt[k]; } });
   FADE.t = 0; FADE.dur = Math.max(0.05, dur); FADE.on = true;
 }
 function fadeEnd(){ if(!FADE.on) return; FADE.on = false; applyParams(FADE.to); autoScale = 1; }
@@ -1283,7 +1630,7 @@ function fadeTick(dt){
 
 const presetsEl = document.getElementById('presets');
 Object.keys(PRESETS).forEach(name => {
-  const b = document.createElement('button'); b.textContent = name;
+  const b = document.createElement('button'); b.textContent = name; b.dataset.act = 'preset:' + name;
   b.addEventListener('click', () => {
     // presets change the look, not the interaction / quality / camera settings
     applyParams(presetParams(name)); autoScale = 1;
@@ -1301,14 +1648,16 @@ if(innerWidth < 700) showPanel(false);
    Nothing is moved in the DOM (that would stop a playing track): the sections of the current tab are placed in columns. */
 const DK = { on:false, tab:0, key:'', col:null, open:null, bars:[...document.querySelectorAll('#dkMeter b')], bpm:document.querySelector('#dkMeter em'),
   tabs:[ ['Live', ['Graphics presets', 'Audio', 'Audio reactive', 'My looks']],
-         ['Logo', ['Text logo generator', 'Logo morph']],
-         ['Fractal', ['Fractal mix', 'Shape parameters', 'Morph & march', 'Squish (stress ball)', 'Fluid (Navier\u2013Stokes)']],
-         ['Scene', ['Background', 'Camera', 'Lighting', 'Color']],
-         ['Sequence & export', ['Sequence (timeline)', 'Export video / image', 'Quality']] ] };
+         ['Pads', ['Pads', 'Autopilot', 'MIDI']],
+         ['Logo', ['Text logo generator', 'Logo morph', 'Logo material', 'Logo particles', 'Logo growth']],
+         ['Fractal', ['Fractal mix', 'Shape parameters', 'KIFS, gyroid, quaternion', 'Morph & march', 'Squish (stress ball)', 'Fluid (Navier\u2013Stokes)']],
+         ['Scene', ['Background', 'Camera', 'Fly-through', 'Lighting', 'Color']],
+         ['FX', ['FX presets', 'Feedback / echo', 'Kaleidoscope', 'Bloom', 'Print & color looks']],
+         ['Export', ['Sequence (timeline)', 'Export video / image', 'Quality']] ] };
 const dkHead = panel.querySelector('header'), dkFoot = document.getElementById('dkBar').parentNode, dkSpace = document.getElementById('dkSpace');
 DK.secs = [...document.querySelectorAll('#panel > details, #groups > details')];
 DK.sets = DK.tabs.map(t => t[1].map(n => DK.secs.find(d => d.firstElementChild.textContent.trim() === n)).filter(Boolean));
-DK.secs.forEach(d => { if(!DK.sets.some(a => a.includes(d))) DK.sets[2].push(d); });      // a section added later still shows up
+DK.secs.forEach(d => { if(!DK.sets.some(a => a.includes(d))) DK.sets[3].push(d); });      // a section added later still shows up
 DK.btns = DK.tabs.map((t, i) => {
   const b = document.createElement('button'); b.innerHTML = '<small>' + (i + 1) + '</small>'; b.appendChild(document.createTextNode(t[0])); b.title = 'key ' + (i + 1);
   b.onclick = () => deskTab(i); document.getElementById('dkTabs').appendChild(b); return b;
@@ -1331,7 +1680,7 @@ function deskLayout(){
 function deskTab(i){
   DK.tab = i; DK.key = '';
   DK.btns.forEach((b, k) => b.classList.toggle('on', k === i));
-  DK.secs.forEach(d => { const v = DK.sets[i].includes(d); d.classList.toggle('dk', v); d.classList.toggle('dkoff', !v); });
+  DK.secs.forEach(d => { const v = DK.sets[i].includes(d); d.classList.toggle('dk', v && DK.on); d.classList.toggle('dkoff', !v); });
   panel.scrollTop = 0; deskLayout();
   try{ localStorage.setItem('fractalDeskTab', i); }catch(e){}
 }
@@ -1339,15 +1688,15 @@ const dkObs = new ResizeObserver(() => deskLayout());
 function deskOn(){
   if(DK.on) return;
   DK.on = true; DK.open = DK.secs.map(d => d.open); DK.secs.forEach(d => { d.open = true; });
-  let t = 0; try{ t = +localStorage.getItem('fractalDeskTab') || 0; }catch(e){}
-  deskTab(Math.max(0, Math.min(DK.tabs.length - 1, t|0)));
+  deskTab(DK.tab);
   [panel, dkHead, dkFoot].concat(DK.secs).forEach(e => dkObs.observe(e));
 }
 function deskOff(){
   if(!DK.on) return;
   DK.on = false; dkObs.disconnect(); dkSpace.style.height = '';
-  DK.secs.forEach((d, i) => { d.open = DK.open[i]; d.classList.remove('dk', 'dkoff'); d.style.left = d.style.top = d.style.width = ''; });
+  DK.secs.forEach((d, i) => { d.open = DK.open[i]; d.classList.remove('dk'); d.style.left = d.style.top = d.style.width = ''; });
 }
+{ let t = 0; try{ t = +localStorage.getItem('fractalDeskTab') || 0; }catch(e){} deskTab(Math.max(0, Math.min(DK.tabs.length - 1, t|0))); }      // the same tabs also work in the side panel
 
 /* ------------------------------------------------- projector window (split controls / visual)
    The engine keeps running here; every frame is copied to a second, clean window. While that window is visible
@@ -1423,7 +1772,9 @@ function pjOpen(){
   d.addEventListener('keydown', e => {
     if(e.code === 'Space'){ e.preventDefault(); setPlaying(!playing); }
     else if(e.key === 'f' || e.key === 'F') pjFullscreen(w);
+    else padKey(e, true);
   });
+  d.addEventListener('keyup', e => padKey(e, false));
   w.addEventListener('resize', () => { if(PJ.win === w) resize(); });
   w.addEventListener('pagehide', () => { if(PJ.win === w) pjClose(); });
   PJ.iv = setInterval(() => { if(PJ.win && PJ.win.closed) pjClose(); }, 500);
@@ -1443,15 +1794,15 @@ btnPause.onclick = () => setPlaying(!playing);
 
 document.getElementById('btnRand').onclick = () => {
   const r = (a,b) => a + Math.random()*(b-a);
-  const w = () => Math.random()<0.45 ? 0 : r(0.4,1);
+  const w = () => Math.random()<0.45 ? 0 : r(0.4,1), x = () => Math.random()<0.75 ? 0 : r(0.4,1);
   const o = {
-    wBulb:w(), wBox:w(), wMenger:w(), wSierp:w(), wApol:w(), mode:Math.floor(r(0,4)), smooth:r(0.03,0.25), cross:Math.random()<0.5?0:r(0.2,0.9),
+    wBulb:w(), wBox:w(), wMenger:w(), wSierp:w(), wApol:w(), wKifs:x(), wGyro:x(), wQuat:x(), kfN:Math.floor(r(3,11)), kfScale:r(2.2,3.1), kfY:r(0.2,1), kfZ:r(0.1,0.9), kfRot:r(-0.25,0.4), kfRotAmp:r(0,0.2), gyFreq:r(3,7), gyThick:r(0.12,0.5), qjSeed:r(0,7), mode:Math.floor(r(0,4)), smooth:r(0.03,0.25), cross:Math.random()<0.5?0:r(0.2,0.9),
     powerBase:r(3.5,10), powerAmp:r(1,4.5), juliaMix:Math.random()<0.5?0:r(0.2,0.95), juliaRadius:r(0.2,0.8),
     foldBase:Math.random()<0.6?0:r(0.1,0.6), foldAmp:r(0,0.4), twistBase:r(-0.05,0.05), twistAmp:r(0,0.12),
     boxScale:(Math.random()<0.7?-1:1)*r(1.5,2.8), apolS:r(1.1,1.35), typeHue:r(0,1),
     palette:Math.floor(r(0,4)), hue:Math.random(), colScale:r(0.7,2.0), az:r(-3.1,3.1), el:r(0.1,1.2)
   };
-  if(o.wBulb+o.wBox+o.wMenger+o.wSierp+o.wApol < 0.5) o.wBulb = 1;
+  if(o.wBulb+o.wBox+o.wMenger+o.wSierp+o.wApol+o.wKifs+o.wGyro+o.wQuat < 0.5) o.wBulb = 1;
   applyParams(o);
 };
 document.getElementById('btnFull').onclick = () => {
@@ -1464,9 +1815,11 @@ addEventListener('keydown', e => {
   if(e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range') return;
   if(e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.code === 'Space'){ e.preventDefault(); setPlaying(!playing); }
-  else if(DK.on){ const k = +e.key; if(k >= 1 && k <= DK.tabs.length) deskTab(k - 1); }
+  else if(+e.key >= 1 && +e.key <= DK.tabs.length) deskTab(+e.key - 1);
+  else if(padKey(e, true)) return;
   else if(e.key === 'h' || e.key === 'H'){ showPanel(panel.classList.contains('hidden')); }
 });
+addEventListener('keyup', e => padKey(e, false));
 setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 9000);
 
 /* ------------------------------------------------- camera + squish interaction */
@@ -2125,7 +2478,7 @@ function stepSlots(dt){
 /* ------------------------------------------------------------ audio reactive */
 const AU = { ctx:null, an:null, buf:null, binHz:0, src:null, stream:null, media:null, mediaOn:false,
   lvl:[0,0,0], peak:[0.003,0.0005,0.0005], kPeak:0.004, kLow:0, kPrev:0, beatAvg:0, lastBeat:0, beats:0, kick:0, base:null, slot:null, beatNow:false,
-  spec:new Float32Array(12), bpeak:new Float32Array(12).fill(0.0005), sraw:new Float32Array(12), rms:0, rPeak:0.01, ivs:[], period:0, ph:0, grid:0, gridPos:0, tickNow:false, kEnv:0, calm:0, drop:0, dropEvt:false, dropReq:false };
+  spec:new Float32Array(12), bpeak:new Float32Array(12).fill(0.0005), sraw:new Float32Array(12), rms:0, rPeak:0.01, ivs:[], period:0, ph:0, grid:0, gridPos:0, tickNow:false, kEnv:0, calm:0, drop:0, dropEvt:false, dropReq:false, kRef:0, kPk:0, kPkT:0, kWeak:0, lastStrong:0 };
 const AUIN = { id:'', label:'', req:0 };
 try{ const j = JSON.parse(localStorage.getItem('fractalAudioIn') || 'null'); if(j && typeof j.id === 'string'){ AUIN.id = j.id; AUIN.label = String(j.label || ''); } }catch(e){}
 const auStatus = document.getElementById('auStatus'), auEl = document.getElementById('auEl');
@@ -2141,6 +2494,7 @@ function auEnsure(){
   if(AU.ctx.state === 'suspended') AU.ctx.resume();
 }
 function auStop(){
+  AU.kRef = 0; AU.kWeak = 0;           // another source has another level
   AUIN.req++;                          // cancels an input that is still opening
   if(AU.src){ try{ AU.src.disconnect(); }catch(e){} AU.src = null; }
   if(AU.stream){ AU.stream.getTracks().forEach(t => { try{ t.stop(); }catch(e){} }); AU.stream = null; }
@@ -2295,16 +2649,26 @@ function auUpdate(dt){
   const now = performance.now()/1000;
   AU.beatNow = false;
   if(live && rise > 0.16/P.aThr && kN > 0.4 && kN > AU.kPrev && now - AU.lastBeat > 0.2){
-    AU.dropFlag = AU.beats >= 8 && now - AU.lastBeat >= 2.2; auBeatTrack(now); AU.lastBeat = now; AU.beatNow = true; AU.beats++;
+    auBeatTrack(now); AU.kPk = 0; AU.kPkT = 0.12; AU.lastBeat = now; AU.beatNow = true; AU.beats++;
     AU.kick = Math.min(1, 0.6 + rise*1.6);
     T += 0.4 * P.aKick;                                    // morph kick
-    if(P.aAuto && !(SEQ.on && SEQ.pauseBeats) && AU.beats % (P.aBeats|0) === 0){
+    if(P.aAuto && !AP.on && !(SEQ.on && SEQ.pauseBeats) && AU.beats % (P.aBeats|0) === 0){
       const bs = presetsEl.querySelectorAll('button');
       if(bs.length){ let k; do{ k = Math.floor(Math.random()*bs.length); }while(bs.length > 1 && k === AU.lastPre); AU.lastPre = k; bs[k].click(); }   // never the same preset twice in a row
       const r = (a,b) => a + Math.random()*(b-a);
       let pal = Math.floor(r(0,4)); if(pal === (P.palette|0)) pal = (pal+1+Math.floor(r(0,3)))%4;
       applyParams({ palette:pal, hue:Math.random(), sat:r(0.85,1.3), colScale:r(0.8,1.9), typeHue:r(0,1),
         az:r(-3.14,3.14), el:r(0.15,1.25), key:r(0.8,1.6), rim:r(0.3,1.3), spec:r(0.6,1.4), glow:r(0.4,1.2), fog:r(0.1,0.6), shadow:r(0.4,0.9) });
+    }
+  }
+  // drop memory: kRef = strength of the kicks heard before the breakdown (absolute level, so it does not drift with the automatic gain)
+  const strong = live && rise > 0.16/P.aThr && kN > 0.4 && kRaw >= 0.6*AU.kRef;
+  if(strong){ AU.dropFlag = AU.beats >= 8 && now - AU.lastStrong >= 2.2; AU.lastStrong = now; }
+  if(AU.kPkT > 0){                                       // peak of the kick that just started
+    AU.kPk = Math.max(AU.kPk, kRaw); AU.kPkT -= dt;
+    if(AU.kPkT <= 0){
+      if(AU.kPk >= 0.6*AU.kRef){ AU.kRef = AU.kRef > 0 ? AU.kRef + (AU.kPk - AU.kRef)*0.25 : AU.kPk; AU.kWeak = 0; }
+      else if(++AU.kWeak >= 16){ AU.kRef = AU.kPk; AU.kWeak = 0; AU.lastStrong = now; if(!LGAL.shown){ LGAL.shown = true; LGAL.revT = 0; } }      // 16 weaker kicks in a row: quieter track or lower volume, this is the new normal
     }
   }
   AU.kPrev = kN;
@@ -2319,7 +2683,7 @@ function auUpdate(dt){
   AU.gridPos = AU.grid + AU.ph;
   // drop = the kick comes back after a breakdown (2+ s without a kick)
   AU.dropEvt = false;
-  AU.calm = (live && AU.beats >= 8) ? Math.max(0, now - AU.lastBeat - 0.4) : 0;          // seconds without a kick
+  AU.calm = (live && AU.beats >= 8) ? Math.max(0, now - AU.lastStrong - 0.4) : 0;          // seconds without a kick
   if(AU.dropFlag){ AU.dropFlag = false; AU.dropEvt = true; AU.drop = 1; }
   if(AU.dropReq){ AU.dropReq = false; AU.dropEvt = true; AU.drop = 1; }
   AU.drop *= Math.exp(-dt/0.5);
@@ -2395,7 +2759,7 @@ function lgParams(){
 function lgUploadFloat(arr, W, H, ext){
   gl.activeTexture(gl.TEXTURE14); gl.bindTexture(gl.TEXTURE_2D, LGT);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, W, H, 0, gl.RED, gl.FLOAT, arr);
-  lgParams(); gl.activeTexture(gl.TEXTURE0); LG.ext = ext;
+  lgParams(); gl.activeTexture(gl.TEXTURE0); LG.ext = ext; LG.sdf = { arr, W, H, ext }; LG.sdfV = (LG.sdfV|0) + 1;
 }
 (function(){
   lgUploadFloat(new Float32Array(4).fill(1.5), 2, 2, [1.6, 0.9]);      // empty until the text / SVG is built
@@ -2450,13 +2814,15 @@ function lgUpdate(dt){
   const dA = P.lgDrop;
   if(dA > 0){
     if(AU.dropEvt){ LGAL.shown = true; LGAL.revT = 0; }
-    else if(LGAL.shown && AU.calm > 1.5 && AU.beats >= 8) LGAL.shown = false;
+    else if(LGAL.shown && AU.calm > 1.5 && AU.calm <= 14 && AU.beats >= 8) LGAL.shown = false;
     else if(!LGAL.shown && AU.calm > 14){ LGAL.shown = true; LGAL.revT = 0; }   // ambient track: never leave it hidden
     if(LGAL.shown){ LGAL.revT += dt; LGAL.rev = easeElastic(Math.min(1, LGAL.revT/0.9)); }
     else LGAL.rev += (0 - LGAL.rev)*(1 - Math.exp(-dt/0.4));
   } else { LGAL.rev = 1; LGAL.shown = true; }
   const rv = 1 - dA*(1 - Math.min(1.25, Math.max(0, LGAL.rev)));
   m = m + (1 - m)*Math.min(1, Math.max(0, 1 - rv));
+  if(P.lpOn && P.lpSolid === 2 && LP.ok) m = m + (1 - m)*LP.solid;      // burst: the solid logo melts into the fractal while the particles are out
+  LG.m = m;
   // camera-facing basis (blended with a fixed orientation by "face the camera")
   const F = P.lgFollow, yw = F*yaw, pt = F*pitch;
   const cp = Math.cos(pt), sp = Math.sin(pt), pos = [cp*Math.sin(yw), sp, cp*Math.cos(yw)];
@@ -2478,6 +2844,7 @@ function lgUpdate(dt){
   LG.v0 = [1/S, LG_HZ*P.lgThick, P.lgRound, m];
   LG.v1 = [P.lgMode|0, P.lgChrome, P.lgEnv, P.lgRefl];
   LG.v2 = [hsvHue(), P.lgTint, beat + 2.0*AU.drop*dA, P.lgOn && introP > 0 ? 1 : 0];
+  LG.S = S; if(P.lpOn && P.lpSolid === 1 && LP.ok) LG.v0[0] = 1/0.002; LG.glow = P.lpOn && P.lpSolid === 1 && LP.ok ? Math.min(1, m*1.6) : 1;      // particles only: the solid logo shrinks to nothing, the morph goes on
   LG.v3 = [P.lgBand, P.lgEdge, Math.min(1.6, 0.5*AU.kick + 0.7*AU.rms + 1.5*AU.drop*dA), 0];
   for(let i = 0; i < 12; i++) LG.B[i] = AU.spec[i];
 }
@@ -3461,6 +3828,7 @@ function bgRandTick(dt){
   function sliderRow(id, label, min, max, step){
     const row = mkRow('row', '<label><span></span><b></b></label><input type="range">');
     const sp = row.querySelector('span'), out = row.querySelector('b'), inp = row.querySelector('input');
+    row.dataset.id = id;
     const o = { row, step,
       cfg(l, mn, mx, st){ sp.textContent = l; inp.min = mn; inp.max = mx; inp.step = st; o.step = st; o.sync(); },
       sync(){ out.textContent = fmt(P[id], o.step); inp.value = P[id]; setFill(inp); } };
@@ -3565,6 +3933,497 @@ function bgRandTick(dt){
   show(); if(BR.on && !(P.bgStyle > 0)) brFire(true, false);
 })();
 
+/* ================================================================ stage pack: extra shapes, logo effects, post FX, pads, autopilot, MIDI */
+const m3v = (cols, rows) => { const o = new Float32Array(9); for(let a = 0; a < 3; a++) for(let b = 0; b < 3; b++) o[b*3 + a] = cols[0][a]*rows[0][b] + cols[1][a]*rows[1][b] + cols[2][a]*rows[2][b]; return o; };
+const ID3 = new Float32Array([1,0,0, 0,1,0, 0,0,1]);
+const QJ = [[-1,0.2,0,0],[-0.291,-0.399,0.339,0.437],[-0.2,0.4,-0.4,-0.4],[-0.213,-0.041,-0.563,-0.56],[-0.45,-0.447,0.181,0.306],[0.185,0.478,0.125,-0.392],[-0.218,-0.113,-0.181,-0.496],[-0.137,-0.63,-0.475,-0.046]];
+const FLY = { z:0, roll:0, L:1200 };
+function flyBasis(z, wx, wy, a){
+  const dx = a*wx*Math.cos(z*wx), dy = -a*wy*Math.sin(z*wy), l = Math.hypot(dx, dy, 1), f = [dx/l, dy/l, 1/l];
+  let r = [-f[2], 0, f[0]]; const rl = Math.hypot(r[0], r[2]); r = r.map(v => v/rl);
+  const u = [r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]], c = Math.cos(FLY.roll), s = Math.sin(FLY.roll);
+  return [r.map((v, i) => v*c + u[i]*s), u.map((v, i) => v*c - r[i]*s), f];
+}
+function xlUniforms(dt, wv, camRot, fly){
+  const w0 = 2*Math.PI/FLY.L, wx = w0*Math.round(0.42/w0), wy = w0*Math.round(0.31/w0), a = P.flyCurve;
+  gl.uniform3f(U.uW2, wv[5], wv[6], wv[7]);
+  gl.uniform4f(U.uKf, Math.max(2, Math.round(P.kfN)), P.kfScale, P.kfY, P.kfZ);
+  gl.uniformMatrix3fv(U.uKR, false, rotMat([0.6,1,0.3], P.kfRot + P.kfRotAmp*Math.sin(T*0.16)));
+  const gf = fly ? w0*Math.round(P.gyFreq/w0) : P.gyFreq;
+  gl.uniform4f(U.uGy, gf, P.gyThick, (T*P.gyFlow) % 6.2831853, P.gyDetail);
+  const q = (((P.qjSeed + P.qjAmp*Math.sin(T*0.17)) % 8) + 8) % 8, q0 = Math.floor(q) % 8, q1 = (q0 + 1) % 8, qf = q - Math.floor(q), qe = qf*qf*(3 - 2*qf);
+  gl.uniform4f(U.uQC, ...QJ[q0].map((v, i) => v + (QJ[q1][i] - v)*qe)); gl.uniform1f(U.uQw, P.qjW);
+  if(fly && playing){ FLY.z = (FLY.z + dt*P.flySpeed*(1 + P.flyKick*2.5*AU.kick)) % FLY.L; FLY.roll = (FLY.roll + dt*P.flyRoll) % 6.2831853; }
+  gl.uniform4f(U.uFly, fly ? 1 : 0, P.flyScale, P.flyTun, P.flyFar);
+  gl.uniform4f(U.uFlyW, wx, wy, a, 0);
+  gl.uniform3f(U.uFlyP, a*Math.sin(FLY.z*wx), a*Math.cos(FLY.z*wy), FLY.z);
+  if(fly){
+    const c = camRot, C = [[c[0],c[1],c[2]],[c[3],c[4],c[5]],[c[6],c[7],c[8]]];
+    gl.uniformMatrix3fv(U.uFlyM, false, m3v(flyBasis(FLY.z, wx, wy, a), C));
+    gl.uniformMatrix3fv(U.uTA, false, ID3); gl.uniformMatrix3fv(U.uTB, false, ID3);     // an endless structure cannot tumble around its origin
+  } else gl.uniformMatrix3fv(U.uFlyM, false, ID3);
+  gl.uniform4f(U.uMat, P.lgMat|0, P.lgIor, P.lgMatAmt, LGAL.t % 1000);
+}
+
+/* ------------------------------------------------------------ programs of the effects (submitted early, checked on first use) */
+const FXH = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+`;
+const FXS = {
+fill:{ u:['uS','uDir','uFirst'], f:`uniform sampler2D uS; uniform vec2 uDir; uniform float uFirst; in vec2 vUv; out vec4 o;
+// blurs the picture ignoring the logo pixels: what is used behind the logo when the logo is kept out of the effects
+void main(){ vec4 a = vec4(0.0);
+  for(int i=-6;i<=6;i++){ vec4 c = textureLod(uS, vUv + uDir*float(i), 0.0); if(uFirst > 0.5) c = vec4(c.rgb, 1.0)*max(1.0 - c.a, 0.0); a += c*exp(-float(i*i)*0.06); }
+  o = a/5.0; }` },
+kal:{ u:['uS','uFill','uPrev','uAsp','uKal','uKalN','uKR','uKZ','uClean','uFb','uFbMode','uFbM','uFbHue'], f:`uniform sampler2D uS, uFill, uPrev; uniform float uAsp, uKalN, uKZ, uClean, uFb, uFbHue; uniform int uKal, uFbMode; uniform vec2 uKR; uniform vec4 uFbM;
+in vec2 vUv; out vec4 o;
+vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c*p.x - s*p.y, s*p.x + c*p.y); }
+vec3 src(vec2 uv){ vec4 c = textureLod(uS, uv, 0.0); if(uClean < 0.5) return c.rgb; vec4 f = textureLod(uFill, uv, 0.0); return mix(c.rgb, f.rgb/max(f.a, 1e-3), clamp(c.a, 0.0, 1.0)); }
+void main(){
+  vec2 uv = vUv;
+  if(uKal > 0){
+    vec2 p = (vUv - 0.5)*vec2(uAsp, 1.0);
+    if(uKal == 1){
+      p = rot(p, uKR.y); float s = 6.2831853/uKalN, r = length(p), a = atan(p.y, p.x + 1e-6);
+      a = abs(mod(a + 0.5*s, s) - 0.5*s); p = r*vec2(cos(a), sin(a)); p = rot(p, uKR.x);
+    } else { p = rot(p, uKal == 3 ? uKR.y : 0.0); p.x = abs(p.x); if(uKal == 3) p.y = abs(p.y); p = rot(p, uKR.x); }
+    p /= uKZ; uv = p/vec2(uAsp, 1.0) + 0.5; uv = 1.0 - abs(mod(uv, 2.0) - 1.0);
+  }
+  vec3 c = src(uv);
+  if(uFb > 0.0){
+    vec2 q = (vUv - 0.5)*vec2(uAsp, 1.0); q = rot(q, uFbM.y)*uFbM.x; vec2 pu = q/vec2(uAsp, 1.0) + 0.5;
+    vec3 pv = textureLod(uPrev, pu, 0.0).rgb; vec2 e = smoothstep(vec2(0.0), vec2(0.01), min(pu, 1.0 - pu)); pv *= e.x*e.y;
+    float ca = cos(uFbHue), sa = sin(uFbHue); vec3 k = vec3(0.57735);
+    pv = max(pv*ca + cross(k, pv)*sa + k*dot(k, pv)*(1.0 - ca), 0.0);
+    if(uFbMode == 0) c = max(c, pv*uFb - 0.002); else if(uFbMode == 1) c = mix(c, pv, uFb); else c = min(c*(1.0 - 0.6*uFb) + pv*uFb, vec3(3.0));
+  }
+  o = vec4(c, 1.0); }` },
+pre:{ u:['uF','uS','uClean','uThr'], f:`uniform sampler2D uF, uS; uniform float uClean, uThr; in vec2 vUv; out vec4 o;
+void main(){ vec4 s = textureLod(uS, vUv, 0.0); vec3 c = mix(textureLod(uF, vUv, 0.0).rgb, s.rgb, uClean*clamp(s.a, 0.0, 1.0));
+  float l = max(c.r, max(c.g, c.b)), k = max(l - uThr, 0.0)/max(1.0 - uThr, 0.15); o = vec4(min(c*k/max(l, 1e-3)*max(l, 0.0), vec3(4.0)), 1.0); }` },
+down:{ u:['uF','uPx'], f:`uniform sampler2D uF; uniform vec2 uPx; in vec2 vUv; out vec4 o;
+void main(){ vec3 c = textureLod(uF, vUv, 0.0).rgb*4.0;
+  c += textureLod(uF, vUv + uPx*vec2(1.0,1.0), 0.0).rgb + textureLod(uF, vUv + uPx*vec2(-1.0,1.0), 0.0).rgb + textureLod(uF, vUv + uPx*vec2(1.0,-1.0), 0.0).rgb + textureLod(uF, vUv - uPx, 0.0).rgb; o = vec4(c/8.0, 1.0); }` },
+up:{ u:['uF','uPx','uK'], f:`uniform sampler2D uF; uniform vec2 uPx; uniform float uK; in vec2 vUv; out vec4 o;
+void main(){ vec3 c = vec3(0.0); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) c += textureLod(uF, vUv + uPx*vec2(float(i),float(j)), 0.0).rgb*float((2-abs(i))*(2-abs(j))); o = vec4(c/16.0*uK, 1.0); }` },
+fin:{ u:['uF','uS','uB','uRes','uClean','uBloom','uCA','uLook','uMix','uSize','uCon','uC1','uC2','uGrain','uSeed','uFlash','uBlack'], f:`uniform sampler2D uF, uS, uB; uniform vec2 uRes; uniform float uClean, uBloom, uCA, uMix, uSize, uCon, uGrain, uSeed, uFlash, uBlack; uniform int uLook; uniform vec3 uC1, uC2;
+in vec2 vUv; out vec4 o;
+vec3 pic(vec2 uv){ vec4 s = textureLod(uS, uv, 0.0); vec3 c = mix(textureLod(uF, uv, 0.0).rgb, s.rgb, uClean*clamp(s.a, 0.0, 1.0)); if(uBloom > 0.0) c += textureLod(uB, uv, 0.0).rgb*uBloom*(1.0 - 0.85*clamp(c, 0.0, 1.0)); return c; }
+vec3 soft(vec3 c){ return mix(c, 1.0 - exp(-(c - 0.8)*2.0)*0.2, step(0.8, c)); }       // rolls the highlights off instead of clipping them
+vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c*p.x - s*p.y, s*p.x + c*p.y); }
+float lum(vec3 c){ float l = pow(clamp(dot(c, vec3(.299,.587,.114)), 0.0, 1.0), 1.1); return clamp((l - 0.5)*(1.0 + 2.0*uCon) + 0.5, 0.0, 1.0); }
+float dotc(float v, vec2 f){ float r = sqrt(clamp(v, 0.0, 1.0))*0.76, w = 0.9/uSize; return (1.0 - smoothstep(r - w - 1e-4, r + w, length(f)))*step(0.004, v); }
+vec3 cellCol(vec2 px, float a, out vec2 f){ vec2 g = rot(px, a)/uSize, c = floor(g) + 0.5; f = g - c; return clamp(soft(pic(clamp(rot(c*uSize, -a)/uRes, 0.0, 1.0))), 0.0, 1.0); }
+float bayer(ivec2 p){ int v = 0, m = p.x ^ p.y; for(int i=0;i<3;i++){ int k = 2 - i; v |= ((m >> i) & 1) << (2*k + 1); v |= ((p.y >> i) & 1) << (2*k); } return (float(v) + 0.5)/64.0; }
+float hash(vec2 p){ vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
+void main(){
+  vec3 c; vec2 px = vUv*uRes;
+  if(uCA > 0.0){ vec2 d = (vUv - 0.5); d *= uCA*0.07*(0.25 + dot(d,d)*3.0); c = vec3(pic(vUv + d).r, pic(vUv).g, pic(vUv - d).b); } else c = pic(vUv);
+  c = clamp(soft(c), 0.0, 1.0);
+  vec3 k = c; vec2 f;
+  if(uLook == 1){
+    k = vec3(0.97, 0.96, 0.93);
+    for(int i=0;i<4;i++){
+      float a = i==0 ? 0.2618 : (i==1 ? 1.309 : (i==2 ? 0.0 : 0.7854));
+      vec3 q = cellCol(px, a, f); q = clamp((q - 0.5)*(1.0 + uCon) + 0.5, 0.0, 1.0); q = pow(q, vec3(0.65));
+      float kk = 1.0 - max(q.r, max(q.g, q.b)), bk = kk*kk; vec3 cmy = clamp((1.0 - q - bk)/max(1.0 - bk, 0.05), 0.0, 1.0);
+      float v = i==0 ? cmy.x : (i==1 ? cmy.y : (i==2 ? cmy.z : bk));
+      vec3 ink = i==0 ? vec3(0.0,0.62,0.88) : (i==1 ? vec3(0.90,0.03,0.50) : (i==2 ? vec3(1.0,0.90,0.0) : vec3(0.08)));
+      k *= mix(vec3(1.0), ink, dotc(v, f));
+    }
+  } else if(uLook == 2){
+    float s = max(1.0, floor(uSize*0.5 + 0.5)); ivec2 g = ivec2(px/s); k = mix(uC1, uC2, step(bayer(g & 7), lum(clamp(soft(pic((vec2(g) + 0.5)*s/uRes)), 0.0, 1.0))));
+  } else if(uLook == 3){ float l = lum(c); k = l < 0.5 ? mix(uC1, mix(uC1, uC2, 0.5), l*2.0) : mix(mix(uC1, uC2, 0.5), uC2, l*2.0 - 1.0); k = mix(k, vec3(1.0), smoothstep(0.9, 1.0, l)*0.5); }
+  else if(uLook == 4){ vec3 q = cellCol(px, 0.7854, f); k = mix(uC1, uC2, dotc(lum(q), f)); }
+  c = mix(c, k, uMix);
+  if(uGrain > 0.0){ float n = hash(floor(px*1080.0/max(uRes.y, 1080.0)) + uSeed*vec2(917.0, 431.0)) - 0.5; c += n*uGrain*0.32*(0.35 + 0.65*(1.0 - abs(2.0*dot(c, vec3(.333)) - 1.0))); }
+  c = mix(c, vec3(1.0), uFlash)*(1.0 - uBlack);
+  o = vec4(c, 1.0); }` },
+psim:{ mrt:1, u:['uPos','uVel','uHome','uDt','uK','uTurb','uT','uImp','uShake','uSd','uHz','uFl','uLgR','uLgP','uS','uFv','uFN','uFCols','uFL','uFAtlas','uInit'], f:`uniform sampler2D uPos, uVel, uHome, uFv; uniform float uDt, uK, uTurb, uT, uImp, uShake, uSd, uHz, uFl, uS, uFN, uFCols, uFL, uInit; uniform vec2 uFAtlas; uniform mat3 uLgR; uniform vec3 uLgP;
+layout(location=0) out vec4 oP; layout(location=1) out vec4 oV;
+vec3 h3(vec2 p){ vec3 q = fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz)*q.zyx)*2.0 - 1.0; }
+vec3 fl(vec3 p){
+  vec3 q = abs(p)/uFL; if(max(q.x, max(q.y, q.z)) > 0.98) return vec3(0.0);
+  vec3 g = clamp((p/uFL*0.5 + 0.5)*uFN - 0.5, vec3(0.0), vec3(uFN - 1.0)); float z0 = floor(g.z), z1 = min(z0 + 1.0, uFN - 1.0);
+  vec2 a = vec2(mod(z0, uFCols), floor(z0/uFCols))*uFN, b = vec2(mod(z1, uFCols), floor(z1/uFCols))*uFN;
+  return mix(textureLod(uFv, (a + g.xy + 0.5)/uFAtlas, 0.0).xyz, textureLod(uFv, (b + g.xy + 0.5)/uFAtlas, 0.0).xyz, g.z - z0); }
+vec3 curl(vec3 p, float t){ // curl of a sine potential: divergence free, so the cloud swirls instead of clumping
+  vec3 a = p*2.3 + vec3(0.0, t*0.35, 1.7), b = p*5.1 + vec3(t*0.5, 2.1, 0.4);
+  return vec3(cos(a.y)*1.0 - cos(a.z + 1.3), cos(a.z) - cos(a.x + 2.1), cos(a.x) - cos(a.y + 0.7)) + 0.55*vec3(cos(b.y) - cos(b.z + 0.9), cos(b.z) - cos(b.x + 1.9), cos(b.x) - cos(b.y + 2.7)); }
+void main(){
+  ivec2 id = ivec2(gl_FragCoord.xy); vec4 h = texelFetch(uHome, id, 0); vec3 home = vec3(h.xy, h.z*uHz), rnd = h3(vec2(id) + 0.5);
+  if(uInit > 0.5){ oP = vec4(home + rnd*0.6, h.w); oV = vec4(0.0); return; }
+  vec3 p = texelFetch(uPos, id, 0).xyz, v = texelFetch(uVel, id, 0).xyz;
+  if(uImp > 0.0){ vec3 r2 = h3(vec2(id) + uSd); v += (normalize(vec3(p.xy*vec2(1.0,1.6), p.z*3.0) + rnd*0.55 + vec3(0.0,0.0,0.25)) + r2*0.4)*uImp*(0.35 + 1.1*h.w); }
+  if(uShake > 0.0) v += h3(vec2(id)*1.7 + uSd)*uShake;
+  vec3 a = (home - p)*uK*(0.55 + 0.9*h.w) + curl(p, uT + h.w)*uTurb;
+  if(uFl > 0.0) a += (uLgR*fl(uLgP + (p*uLgR)*uS)/uS*2.0)*uFl*4.0;
+  v += a*uDt; v *= exp(-uDt*(1.6 + 0.09*uK)); p += v*uDt;
+  float l = length(p); if(l > 9.0) p *= 9.0/l;
+  oP = vec4(p, h.w); oV = vec4(v, 0.0); }` },
+pdraw:{ v:`uniform sampler2D uPos, uVel; uniform int uW; uniform mat3 uLgR, uCamRot; uniform vec3 uLgP, uCamPos, uA, uB2; uniform float uS, uFocal, uAsp, uPx, uAmt; out vec4 vC;
+void main(){ ivec2 id = ivec2(gl_VertexID % uW, gl_VertexID / uW); vec4 p = texelFetch(uPos, id, 0); vec3 v = texelFetch(uVel, id, 0).xyz;
+  vec3 c = (uLgP + (p.xyz*uLgR)*uS - uCamPos)*uCamRot; float z = c.z; if(z < 0.08){ gl_Position = vec4(2.0,2.0,2.0,1.0); gl_PointSize = 1.0; vC = vec4(0.0); return; }
+  gl_Position = vec4(c.x*uFocal/z/uAsp, c.y*uFocal/z, 0.0, 1.0);
+  float s = uPx*(0.6 + 0.8*p.w)*3.4/z, sp = length(v); gl_PointSize = clamp(s, 1.0, 48.0);
+  vec3 col = mix(uA, uB2, clamp(sp*0.35 + 0.5*sin(p.x*2.0 + p.w*2.0)*0.5 + 0.1, 0.0, 1.0)); col += vec3(0.7)*smoothstep(0.93, 1.0, p.w);
+  vC = vec4(col*uAmt*min(1.0, s*s), 1.0); }`, u:['uPos','uVel','uW','uLgR','uCamRot','uLgP','uCamPos','uA','uB2','uS','uFocal','uAsp','uPx','uAmt'],
+  f:`in vec4 vC; out vec4 o; void main(){ float r = length(gl_PointCoord - 0.5)*2.0, a = max(1.0 - r, 0.0); a = a*a*1.6 + 0.12*step(r, 1.0); o = vec4(vC.rgb*a, min(0.9, a*0.55*max(vC.r, max(vC.g, vC.b)))); }` },
+rd:{ u:['uR','uLg','uPx','uFK','uReach','uWhere','uSeedA','uSd'], f:`uniform sampler2D uR, uLg; uniform vec2 uPx, uFK; uniform float uReach, uSeedA, uSd; uniform int uWhere; in vec2 vUv; out vec4 o;
+float hash(vec2 p){ vec3 q = fract(vec3(p.xyx)*0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
+void main(){ vec2 c = textureLod(uR, vUv, 0.0).rg;
+  #define S(x,y) textureLod(uR, vUv + uPx*vec2(x,y), 0.0).rg
+  vec2 l = 0.2*(S(1,0) + S(-1,0) + S(0,1) + S(0,-1)) + 0.05*(S(1,1) + S(-1,1) + S(1,-1) + S(-1,-1)) - c;
+  float d = textureLod(uLg, vUv, 0.0).r, r = c.x*c.y*c.y;
+  vec2 n = c + vec2(l.x - r + uFK.x*(1.0 - c.x), 0.5*l.y + r - (uFK.y + uFK.x)*c.y);
+  float lim = uWhere == 1 ? smoothstep(0.0, 0.05, d) : smoothstep(uReach*0.45, uReach*1.1, d); if(uWhere == 0) lim = max(lim, smoothstep(0.03, 0.08, -d));
+  n.y *= 1.0 - 0.12*lim;
+  float s = step(abs(d + (uWhere == 1 ? 0.012 : -0.008)), 0.012)*step(1.0 - 0.35*uSeedA, hash(floor(vUv/uPx/3.0) + uSd));
+  n = mix(n, vec2(0.45, 0.5), s*step(0.001, uSeedA)); o = vec4(clamp(n, 0.0, 1.0), 0.0, 1.0); }` },
+rddraw:{ v:`uniform mat3 uLgR, uCamRot; uniform vec3 uLgP, uCamPos; uniform float uS, uFocal, uAsp, uZ; uniform vec2 uExt; out vec2 vUv;
+void main(){ vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)); vUv = q; vec3 c = (uLgP + (vec3((q*2.0 - 1.0)*uExt, uZ)*uLgR)*uS - uCamPos)*uCamRot; gl_Position = vec4(c.x*uFocal/uAsp, c.y*uFocal, 0.0, c.z); }`,
+  u:['uLgR','uCamRot','uLgP','uCamPos','uS','uFocal','uAsp','uZ','uExt','uR','uLg','uPx','uIn','uAmt','uRel','uKick','uA','uB2','uBand','uMs','uAge','uT'],
+  f:`uniform sampler2D uR, uLg; uniform vec2 uPx; uniform float uIn, uAmt, uRel, uKick, uAge, uT, uBand[12]; uniform vec4 uMs; uniform vec3 uA, uB2; in vec2 vUv; out vec4 o;
+// uMs: thickness (bass), spectrum amount, kick wave amount, sway (mids)
+float band(float x){ float f = clamp(x, 0.0, 1.0)*11.0; int i = int(floor(f)), j = min(i + 1, 11); return mix(uBand[i], uBand[j], f - float(i)); }
+void main(){ float d = textureLod(uLg, vUv, 0.0).r, far = smoothstep(0.0, 0.3, abs(d));
+  vec2 q = vUv + uMs.w*far*vec2(sin(vUv.y*17.0 + uT*3.1) + 0.5*sin(vUv.y*41.0 - uT*4.7), 1.6*sin(vUv.x*21.0 - uT*2.7))*0.010;      // the tips sway, the roots stay on the letters
+  float b = textureLod(uR, q, 0.0).g, bn = band(vUv.x*1.25 - 0.125), wv = uMs.z*exp(-pow((abs(d) - uAge*0.75)/0.06, 2.0))*exp(-uAge*1.4); float side = uIn > 0.5 ? 1.0 - smoothstep(-0.004, 0.004, d) : smoothstep(-0.004, 0.004, d);
+  float a = smoothstep(0.10, 0.22, b + min(0.17, 0.10*uMs.x + 0.11*uMs.y*bn + 0.05*wv)*smoothstep(0.015, 0.09, b))*side; if(a*uAmt < 0.004) discard;
+  vec2 g = vec2(textureLod(uR, q + vec2(uPx.x,0.0), 0.0).g - textureLod(uR, q - vec2(uPx.x,0.0), 0.0).g, textureLod(uR, q + vec2(0.0,uPx.y), 0.0).g - textureLod(uR, q - vec2(0.0,uPx.y), 0.0).g);
+  vec3 n = normalize(vec3(-g*9.0*uRel, 1.0)), L = normalize(vec3(-0.5,0.7,0.65));
+  vec3 c = mix(uA, uB2, clamp(smoothstep(0.15, 0.4, b)*0.6 + d*1.6, 0.0, 1.0));
+  c = c*(0.45 + 0.95*max(dot(n,L), 0.0)) + 0.06; c += vec3(0.9)*pow(max(dot(n, normalize(L + vec3(0.0,0.0,1.0))), 0.0), 40.0)*uRel*0.6; c *= 1.0 + 1.6*uKick; c = mix(c, c.gbr*1.7 + 0.18, clamp(uMs.y*bn*1.3, 0.0, 1.0)); c += (vec3(0.55) + 0.7*uB2)*wv;
+  o = vec4(c, a*uAmt); }` }
+};
+const FXV = 'layout(location=0) in vec2 a; out vec2 vUv; void main(){ vUv = a*0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }';
+const FX = { list:null, pr:null, ok:null, err:'', S:null, F:null, B:null, held:false, fill:null, kAng:0, kKick:0, snap:0 };
+function fxSubmit(){
+  if(FX.list || FX.ok === false) return;
+  if(!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))){ FX.ok = false; FX.err = 'float render targets not supported'; return; }
+  FX.f32 = !!gl.getExtension('EXT_color_buffer_float');
+  FX.list = Object.keys(FXS).map(k => { const d = FXS[k], v = mk(gl.VERTEX_SHADER, FXH + (d.v || FXV)), f = mk(gl.FRAGMENT_SHADER, FXH + d.f), p = gl.createProgram();
+    gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p); return { k, p, v, f, u:d.u }; });
+}
+function fxBuild(){
+  if(FX.ok !== null) return FX.ok;
+  fxSubmit(); if(FX.ok === false) return false;
+  FX.pr = {};
+  for(const e of FX.list){
+    if(!gl.getProgramParameter(e.p, gl.LINK_STATUS)){ FX.ok = false; FX.err = e.k + ': ' + (gl.getShaderInfoLog(e.v) || gl.getShaderInfoLog(e.f) || gl.getProgramInfoLog(e.p) || 'link error').slice(0, 300); console.warn('effects disabled:', FX.err); return false; }
+    const loc = {}; e.u.forEach(n => { loc[n] = gl.getUniformLocation(e.p, n); }); FX.pr[e.k] = { pr:e.p, loc };
+  }
+  return FX.ok = true;
+}
+const fxFree = x => { if(x){ gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); } };
+function fxT(old, w, h, keep){          // (re)allocates a target; keep = carries the old picture over, so the trails survive a resolution change
+  w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h));
+  if(old && old.w === w && old.h === h) return old;
+  gl.activeTexture(gl.TEXTURE0); const n = mkFTarget(w, h); n.w = w; n.h = h;
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 1);
+  if(old && keep){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER, old.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, n.f); gl.blitFramebuffer(0, 0, old.w, old.h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.LINEAR); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  fxFree(old); return n;
+}
+function fxUse(k, tgt, w, h, texs){     // program + target + textures
+  const p = FX.pr[k]; gl.useProgram(p.pr); gl.bindFramebuffer(gl.FRAMEBUFFER, tgt); gl.viewport(0, 0, w, h);
+  texs.forEach((e, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, e[1]); gl.uniform1i(p.loc[e[0]], i); });
+  return p.loc;
+}
+const fxTri = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+const fxRgb = v => [(v >> 16 & 255)/255, (v >> 8 & 255)/255, (v & 255)/255];
+const fxActive = () => P.fxFb > 0.004 || P.fxKal > 0 || P.fxBloom > 0.004 || P.fxLook > 0 || P.fxCA > 0.002 || P.fxGrain > 0.004 || PD.freeze || PD.blackV > 0.002 || PD.flash > 0.002 || (P.lgOn && (P.lpOn || P.rdOn));
+function fxBegin(){                     // true = the scene must be drawn into an offscreen picture (already bound)
+  if(!fxActive() || !fxBuild()){ FX.held = false; return false; }
+  FX.S = fxT(FX.S, curW, curH, false);
+  gl.useProgram(prog); gl.bindFramebuffer(gl.FRAMEBUFFER, FX.S.f); gl.viewport(0, 0, curW, curH); return true;
+}
+function fxEnd(dt){
+  gl.disable(gl.BLEND); FX.held = true;
+  const W = curW, H = curH, asp = W/H, kick = AU.kick, fb = P.fxFb > 0.004, kal = P.fxKal|0, S = FX.S; let F = S, clean = 0;
+  FX.kAng = (FX.kAng + dt*(P.fxKalSpin + 4*P.fxKalKick*kick*(P.fxKalSpin < 0 ? -1 : 1)*0.5)) % 62.831853;
+  if(fb || kal){
+    clean = P.fxClean && P.lgOn ? 1 : 0;
+    let fill = S.t;
+    if(clean){
+      const w = Math.max(16, W >> 3), h = Math.max(16, H >> 3); FX.f0 = fxT(FX.f0, w, h); FX.f1 = fxT(FX.f1, w, h);
+      let l = fxUse('fill', FX.f0.f, FX.f0.w, FX.f0.h, [['uS', S.t]]); gl.uniform2f(l.uDir, 1.6/FX.f0.w, 0); gl.uniform1f(l.uFirst, 1); fxTri();
+      l = fxUse('fill', FX.f1.f, FX.f0.w, FX.f0.h, [['uS', FX.f0.t]]); gl.uniform2f(l.uDir, 0, 1.6/FX.f0.h); gl.uniform1f(l.uFirst, 0); fxTri();
+      for(let i = 0; i < 2; i++){
+        l = fxUse('fill', FX.f0.f, FX.f0.w, FX.f0.h, [['uS', FX.f1.t]]); gl.uniform2f(l.uDir, 4/FX.f0.w, 0); fxTri();
+        l = fxUse('fill', FX.f1.f, FX.f0.w, FX.f0.h, [['uS', FX.f0.t]]); gl.uniform2f(l.uDir, 0, 4/FX.f0.h); fxTri();
+      }
+      fill = FX.f1.t;
+    }
+    FX.Fr = fxT(FX.Fr, W, H, true); FX.Fw = fxT(FX.Fw, W, H, false);
+    const l = fxUse('kal', FX.Fw.f, W, H, [['uS', S.t], ['uFill', fill], ['uPrev', FX.Fr.t]]), fr = Math.min(3, dt*60);
+    gl.uniform1f(l.uAsp, asp); gl.uniform1i(l.uKal, kal); gl.uniform1f(l.uKalN, Math.round(P.fxKalN)); gl.uniform2f(l.uKR, P.fxKalAng*6.2831853 + FX.kAng, FX.kAng*0.37);
+    gl.uniform1f(l.uKZ, P.fxKalZoom); gl.uniform1f(l.uClean, clean);
+    gl.uniform1f(l.uFb, fb ? Math.pow(P.fxFb, fr) : 0); gl.uniform1i(l.uFbMode, P.fxFbMode|0);
+    const z = P.fxFbZoom*0.9 + (P.fxFbZoom < 0 ? -1 : 1)*P.fxFbKick*2.6*kick;
+    gl.uniform4f(l.uFbM, Math.exp(-z*dt), P.fxFbRot*dt*0.9, 0, 0); gl.uniform1f(l.uFbHue, P.fxFbHue*dt*5);
+    fxTri(); const x = FX.Fr; FX.Fr = FX.Fw; FX.Fw = x; F = FX.Fr;
+  } else if(FX.Fr){ fxFree(FX.Fr); fxFree(FX.Fw); FX.Fr = FX.Fw = null; }      // no stale trails when it is switched on again
+  let bl = 0;
+  if(P.fxBloom > 0.004){
+    const n = 6; FX.B = FX.B || []; let w = W/2, h = H/2;
+    for(let i = 0; i < n; i++){ FX.B[i] = fxT(FX.B[i], w, h); w /= 2; h /= 2; }
+    let l = fxUse('pre', FX.B[0].f, FX.B[0].w, FX.B[0].h, [['uF', F.t], ['uS', S.t]]); gl.uniform1f(l.uClean, clean); gl.uniform1f(l.uThr, P.fxBlThr); fxTri();
+    for(let i = 1; i < n; i++){ l = fxUse('down', FX.B[i].f, FX.B[i].w, FX.B[i].h, [['uF', FX.B[i-1].t]]); gl.uniform2f(l.uPx, 1/FX.B[i-1].w, 1/FX.B[i-1].h); fxTri(); }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); const r = 0.35 + 0.85*P.fxBlRad; let sum = 1;
+    for(let i = n - 1; i > 0; i--){ l = fxUse('up', FX.B[i-1].f, FX.B[i-1].w, FX.B[i-1].h, [['uF', FX.B[i].t]]); gl.uniform2f(l.uPx, 1/FX.B[i].w, 1/FX.B[i].h); gl.uniform1f(l.uK, r); fxTri(); sum = 1 + r*sum; }
+    gl.disable(gl.BLEND); bl = P.fxBloom*(1 + 1.5*P.fxBlKick*kick)*1.7/sum;
+  }
+  const l = fxUse('fin', null, W, H, [['uF', F.t], ['uS', S.t], ['uB', bl ? FX.B[0].t : dummyTex]]), c1 = fxRgb(P.fxC1), c2 = fxRgb(P.fxC2);
+  gl.uniform2f(l.uRes, W, H); gl.uniform1f(l.uClean, clean); gl.uniform1f(l.uBloom, bl); gl.uniform1f(l.uCA, P.fxCA > 0.002 ? P.fxCA*(1 + 2*P.fxCAKick*kick) : 0);
+  gl.uniform1i(l.uLook, P.fxLook|0); gl.uniform1f(l.uMix, P.fxLook ? P.fxLkMix : 0); gl.uniform1f(l.uSize, Math.max(P.fxLook === 2 ? 1 : 2.5, P.fxLkSize*H/1080)); gl.uniform1f(l.uCon, P.fxLkCon);
+  gl.uniform3fv(l.uC1, c1); gl.uniform3fv(l.uC2, c2); gl.uniform1f(l.uGrain, P.fxGrain); gl.uniform1f(l.uSeed, Math.random()); gl.uniform1f(l.uFlash, PD.flash); gl.uniform1f(l.uBlack, PD.blackV);
+  fxTri(); gl.activeTexture(gl.TEXTURE0); gl.useProgram(prog);
+}
+
+/* ------------------------------------------------------------ logo effects: particles and reaction-diffusion */
+const LP = { ok:true, n:0, w:0, home:null, a:null, b:null, sv:-1, t:99, imp:0, solid:0, init:false, shake:0, none:true, go(k){ this.t = 0; this.imp = 1.9*k; } };
+const RDF = { r:null, w:null, sv:-1, age:9, acc:0, seed:0, W:768, H:432, key:'' };
+const RD_FK = [[0.0545,0.062],[0.029,0.057],[0.03,0.0615],[0.054,0.063]];
+function lpTex(w, h, arr){
+  const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+  if(FX.f32) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, arr); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.FLOAT, arr);
+  [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(q => gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t;
+}
+function lpState(w){
+  const s = { p:lpTex(w, w, null), v:lpTex(w, w, null), f:gl.createFramebuffer() }; gl.bindFramebuffer(gl.FRAMEBUFFER, s.f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, s.p, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, s.v, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE){ LP.ok = false; console.warn('particles not supported on this GPU'); }
+  return s;
+}
+function lpHomes(){                     // random points inside the letters, mostly on the front, back and outline
+  const w = [128,256,512][P.lpCount|0] || 256, sd = LG.sdf;
+  if(w !== LP.w){
+    [LP.a, LP.b].forEach(s => { if(s){ gl.deleteTexture(s.p); gl.deleteTexture(s.v); gl.deleteFramebuffer(s.f); } });
+    LP.w = w; LP.a = lpState(w); LP.b = lpState(w); LP.init = true; LP.sv = -1; if(!LP.ok) return;
+  }
+  if(LP.sv === LG.sdfV || !sd) return; LP.sv = LG.sdfV;
+  const ins = [], edge = [], A = sd.arr; for(let i = 0; i < A.length; i++) if(A[i] < 0){ ins.push(i); if(A[i] > -0.014) edge.push(i); }
+  LP.none = !ins.length; if(LP.none) return;
+  const h = new Float32Array(w*w*4), ux = 2*sd.ext[0]/sd.W, uy = 2*sd.ext[1]/sd.H;
+  for(let i = 0; i < w*w; i++){
+    const e = edge.length && Math.random() < 0.38, k = e ? edge[Math.random()*edge.length|0] : ins[Math.random()*ins.length|0];
+    h[i*4] = ((k % sd.W) + Math.random())*ux - sd.ext[0]; h[i*4+1] = ((k/sd.W|0) + Math.random())*uy - sd.ext[1];
+    h[i*4+2] = e ? Math.random()*2 - 1 : (Math.random() < 0.75 ? 1 : -1); h[i*4+3] = Math.random();
+  }
+  if(LP.home) gl.deleteTexture(LP.home); LP.home = lpTex(w, w, h);
+}
+function lfxDraw(dt, hue, fOn){         // called with the offscreen picture bound, right after the fractal
+  if(!P.lgOn || !cam || !LG.sdf) return;
+  const asp = curW/curH, camR = new Float32Array([...cam.r, ...cam.u, ...cam.f]), vis = Math.max(0, 1 - 0.9*Math.pow(LG.m, 1.5));
+  const place = l => { gl.uniformMatrix3fv(l.uLgR, false, LG.R); gl.uniformMatrix3fv(l.uCamRot, false, camR); gl.uniform3fv(l.uLgP, LG.P); gl.uniform3fv(l.uCamPos, cam.pos); gl.uniform1f(l.uS, LG.S); gl.uniform1f(l.uFocal, cam.focal); gl.uniform1f(l.uAsp, asp); };
+  if(P.rdOn){
+    const key = (P.rdType|0) + '/' + (P.rdWhere|0), R = RDF;
+    if(!R.r){ R.r = fxT(null, R.W, R.H); R.w = fxT(null, R.W, R.H); R.sv = -1; }
+    if(R.sv !== LG.sdfV || R.key !== key || R.reset || (AU.dropEvt && P.rdDrop)){
+      R.sv = LG.sdfV; R.key = key; R.reset = false; R.seed = 1;
+      [R.r, R.w].forEach(x => { gl.bindFramebuffer(gl.FRAMEBUFFER, x.f); gl.clearColor(1, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }); gl.clearColor(0, 0, 0, 1);
+    }
+    const live = !!(AU.an && (AU.src || AU.mediaOn)) || DEMO.on, en = live ? P.rdFollow*(AP.e - 0.55) : 0;      // no music: exactly the shape set with the sliders
+    R.age = AU.beatNow ? 0 : Math.min(9, R.age + dt);
+    R.acc = Math.min(20, R.acc + dt*620*P.rdSpeed*(live ? 1 + P.rdFollow*AU.rms : 1)); const fk = RD_FK[P.rdType|0] || RD_FK[0];
+    while(R.acc >= 1){
+      R.acc--; const l = fxUse('rd', R.w.f, R.W, R.H, [['uR', R.r.t], ['uLg', LGT]]);
+      gl.uniform2f(l.uPx, 1/R.W, 1/R.H); gl.uniform2f(l.uFK, fk[0], fk[1]); gl.uniform1f(l.uReach, Math.max(0.04, P.rdReach*(1 + 1.5*en))); gl.uniform1i(l.uWhere, P.rdWhere|0);
+      gl.uniform1f(l.uSeedA, R.seed); gl.uniform1f(l.uSd, Math.floor(Math.random()*999)); R.seed = 0; fxTri(); const x = R.r; R.r = R.w; R.w = x;
+    }
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    [0, 1].forEach(inn => {
+      if((P.rdWhere|0) !== 2 && (P.rdWhere|0) !== inn) return;
+      const l = fxUse('rddraw', FX.S.f, curW, curH, [['uR', R.r.t], ['uLg', LGT]]); place(l);
+      gl.uniform1f(l.uZ, inn ? LG.v0[1] + 0.004 : 0); gl.uniform2f(l.uExt, LG.sdf.ext[0], LG.sdf.ext[1]); gl.uniform2f(l.uPx, 1/R.W, 1/R.H); gl.uniform1f(l.uIn, inn);
+      gl.uniform1f(l.uAmt, P.rdAmt*vis); gl.uniform1f(l.uRel, P.rdRelief); gl.uniform1f(l.uKick, P.rdKick*AU.kick);
+      gl.uniform1fv(l.uBand, AU.spec); gl.uniform1f(l.uAge, R.age); gl.uniform1f(l.uT, LGAL.t % 1000);
+      gl.uniform4f(l.uMs, P.rdBass*(0.55*AU.lvl[0] + 0.7*AU.kick), P.rdBands, P.rdWave, P.rdSway*AU.lvl[1]);
+      gl.uniform3fv(l.uA, palRGB(0.2 + P.lgHue, hue)); gl.uniform3fv(l.uB2, palRGB(0.75 + P.lgHue, hue)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    });
+    gl.disable(gl.BLEND);
+  }
+  if(P.lpOn && LP.ok){
+    lpHomes();
+    if(LP.ok && !LP.none && LP.home){
+      const d = Math.min(dt, 1/30), u = LP.t/P.lpBack, ga = LP.t > 50 ? 1 : Math.min(1, Math.max(0, (u - 0.12)/0.75));
+      const sw = LP.b, l = fxUse('psim', sw.f, LP.w, LP.w, [['uPos', LP.a.p], ['uVel', LP.a.v], ['uHome', LP.home], ['uFv', fOn ? fluid.g.vel.r.t : dummyTex]]);
+      gl.uniform1f(l.uDt, d); gl.uniform1f(l.uK, (0.4 + 60*P.lpGather*P.lpGather)*ga*ga); gl.uniform1f(l.uTurb, P.lpTurb*(1 + 2*(1 - ga))*1.5); gl.uniform1f(l.uT, LGAL.t % 5000);
+      gl.uniform1f(l.uImp, LP.imp); gl.uniform1f(l.uShake, LP.shake); gl.uniform1f(l.uSd, Math.floor(Math.random()*999)); gl.uniform1f(l.uHz, LG.v0[1]); gl.uniform1f(l.uFl, fOn ? P.lpFluid*(0.3 + 1.2*(1 - ga)) : 0);
+      gl.uniformMatrix3fv(l.uLgR, false, LG.R); gl.uniform3fv(l.uLgP, LG.P); gl.uniform1f(l.uS, LG.S); gl.uniform1f(l.uInit, LP.init ? 1 : 0);
+      if(fOn){ gl.uniform1f(l.uFN, fluid.N); gl.uniform1f(l.uFCols, fluid.cols); gl.uniform1f(l.uFL, fluid.L); gl.uniform2f(l.uFAtlas, fluid.W, fluid.H); }
+      fxTri(); LP.b = LP.a; LP.a = sw; LP.init = false; LP.imp = LP.shake = 0;
+      const q = fxUse('pdraw', FX.S.f, curW, curH, [['uPos', LP.a.p], ['uVel', LP.a.v]]); place(q);
+      gl.uniform1i(q.uW, LP.w); gl.uniform1f(q.uPx, P.lpSize*curH/1080*1.5); gl.uniform3fv(q.uA, palRGB(0.55 + P.lgHue, hue)); gl.uniform3fv(q.uB2, palRGB(0.05 + P.lgHue, hue));
+      const hide = P.lpSolid === 1 ? 1 : 0.3 + 0.7*LP.solid;
+      gl.uniform1f(q.uAmt, P.lpBright*hide*(P.lpSolid === 1 ? vis : 1)*[2.6,1.7,0.95][P.lpCount|0]*(1 + 0.8*AU.kick));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, LP.w*LP.w); gl.disable(gl.BLEND);
+    }
+  }
+  gl.activeTexture(gl.TEXTURE0); gl.useProgram(prog);
+}
+
+/* ------------------------------------------------------------ pads */
+const PD = { black:false, blackV:0, freeze:false, strobe:false, flash:0, lastF:-9, hold:0, hz:2.5, sync:true, n:0, t0:performance.now() };
+const padBtn = {}; document.querySelectorAll('.pads [data-act]').forEach(b => { padBtn[b.dataset.act] = b; });
+function padDrop(){ if(P.lgDrop > 0) LGAL.shown = false; AU.dropReq = true; }
+function act(name, down){               // every trigger goes through here: buttons, keyboard, MIDI
+  if(name === 'strobe'){ PD.strobe = down; }
+  else if(!down) return;
+  else if(name === 'black') PD.black = !PD.black;
+  else if(name === 'freeze') PD.freeze = !PD.freeze;
+  else if(name === 'drop') padDrop();
+  else if(name === 'burst'){ if(!P.lpOn) controls.lpOn.set(1); LP.go(Math.max(0.5, P.lpDrop)); }
+  else if(name === 'grow'){ if(!P.rdOn) controls.rdOn.set(1); RDF.reset = true; }
+  else { const b = [...panel.querySelectorAll('[data-act]')].find(e => e.dataset.act === name); if(b) b.click(); return; }
+  ['black','freeze','strobe'].forEach(k => padBtn[k].classList.toggle('on', !!PD[k]));
+}
+Object.keys(padBtn).forEach(k => { const b = padBtn[k];
+  b.addEventListener('pointerdown', e => { if(MD.learn) return; try{ b.setPointerCapture(e.pointerId); }catch(x){} act(k, true); if(!PD[k]){ b.classList.add('on'); setTimeout(() => { if(!PD[k]) b.classList.remove('on'); }, 160); } });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n => b.addEventListener(n, () => { if(k === 'strobe') act(k, false); }));
+  b.addEventListener('keydown', e => { if((e.key === 'Enter') && !e.repeat) act(k, true); }); b.addEventListener('keyup', e => { if(e.key === 'Enter') act(k, false); });
+});
+const PADKEYS = { b:'black', x:'freeze', s:'strobe', d:'drop', e:'burst', g:'grow' };
+function padKey(e, down){
+  const a = PADKEYS[(e.key || '').toLowerCase()]; if(!a) return false;
+  if(down && (e.repeat || e.ctrlKey || e.metaKey || e.altKey)) return false;
+  if(!down && a !== 'strobe') return false;
+  act(a, down); return true;
+}
+addEventListener('blur', () => { if(PD.strobe) act('strobe', false); });
+{ const r = document.getElementById('pdHz'), o = r.parentNode.querySelector('b'), f = () => { PD.hz = Math.min(3, +r.value); o.textContent = PD.hz.toFixed(1); setFill(r); }; r.addEventListener('input', f); f(); }
+document.getElementById('pdSync').onchange = e => { PD.sync = e.target.checked; };
+function liveTick(dt){
+  const up = performance.now() - PD.t0, now = performance.now()/1000;
+  if(up > 2500) fxSubmit();
+  if(up > 7000 && pExt && !IS_MOBILE && XL.state < 2){ xlStart(); if(++PD.n % 30 === 0) xlReady(); }      // extended shader: warmed up in the background
+  if(!SEQ.on) fadeTick(dt);             // with a running sequence, the sequence drives the fades
+  mdFlush();
+  // strobe: never more than 3 flashes per second, whatever triggers it
+  if(PD.strobe){
+    let due = now - PD.lastF >= 1/PD.hz;
+    if(PD.sync && AU.period > 0){ const n = Math.max(1, Math.ceil(0.3334/AU.period)); due = AU.tickNow && AU.grid % n === 0; }
+    if(due && now - PD.lastF >= 0.3334){ PD.lastF = now; PD.flash = 1; PD.hold = 0.05; }
+  }
+  if(PD.hold > 0) PD.hold -= dt; else PD.flash *= Math.exp(-dt/0.045);
+  if(PD.flash < 0.002) PD.flash = 0;
+  PD.blackV += ((PD.black ? 1 : 0) - PD.blackV)*(1 - Math.exp(-dt/0.07)); if(PD.black && PD.blackV > 0.997) PD.blackV = 1; if(!PD.black && PD.blackV < 0.003) PD.blackV = 0;
+  // particles
+  LP.t += dt;
+  if(P.lpOn && AU.dropEvt && P.lpDrop > 0) LP.go(P.lpDrop);
+  if(P.lpOn && AU.beatNow && P.lpKick > 0) LP.shake = 0.9*P.lpKick;
+  const u = LP.t/P.lpBack; LP.solid = LP.t > 50 ? 0 : Math.min(1, LP.t/0.12)*(1 - Math.min(1, Math.max(0, (u - 0.7)/0.6)));
+}
+
+/* ------------------------------------------------------------ FX presets */
+const FX_PRE = {
+  'No effects':{},
+  'Infinite echo':{ fxFb:0.93, fxFbZoom:0.7, fxFbRot:0.12, fxFbHue:0.12, fxFbKick:1, fxBloom:0.35 },
+  'Slow melt':{ fxFb:0.9, fxFbMode:1, fxFbZoom:0.12, fxFbRot:-0.08, fxFbHue:0.03, fxFbKick:0.3 },
+  'Neon haze':{ fxBloom:1, fxBlThr:0.45, fxBlRad:0.85, fxBlKick:1, fxCA:0.25, fxCAKick:0.8 },
+  'Mandala':{ fxKal:1, fxKalN:8, fxKalSpin:0.08, fxKalZoom:1.2, fxKalKick:0.4, fxBloom:0.4 },
+  'Mandala tunnel':{ fxKal:1, fxKalN:6, fxKalSpin:0.12, fxFb:0.9, fxFbZoom:0.9, fxFbRot:0.25, fxFbHue:0.1, fxFbKick:1.2, fxBloom:0.5 },
+  'Butterfly':{ fxKal:2, fxKalSpin:0.06, fxBloom:0.3, fxCA:0.15 },
+  'CMYK print':{ fxLook:1, fxLkSize:9, fxLkCon:0.35 },
+  '1-bit':{ fxLook:2, fxLkSize:6, fxLkCon:0.4, fxC1:0x0a0a12, fxC2:0xf2efe4 },
+  'Duotone poster':{ fxLook:3, fxLkCon:0.55, fxC1:0x1b0a4a, fxC2:0xff7a4d, fxGrain:0.25 },
+  'Riso dots':{ fxLook:4, fxLkSize:12, fxLkCon:0.15, fxC1:0x1f3fd1, fxC2:0xf3ead8, fxGrain:0.2 },
+  'Worn film':{ fxGrain:0.6, fxCA:0.3, fxBloom:0.45, fxBlThr:0.5, fxFb:0.55, fxFbZoom:0, fxFbRot:0, fxFbKick:0, fxFbHue:0 },
+};
+const FX_KEYS = Object.keys(DEFAULTS).filter(k => k.startsWith('fx'));
+function fxPreset(n){ const o = {}; FX_KEYS.forEach(k => { o[k] = DEFAULTS[k]; }); o.fxClean = P.fxClean; applyParams(Object.assign(o, FX_PRE[n])); }
+Object.keys(FX_PRE).forEach(n => { const b = document.createElement('button'); b.textContent = n; b.dataset.act = 'fx:' + n; b.onclick = () => fxPreset(n); document.getElementById('fxPre').appendChild(b); });
+
+/* ------------------------------------------------------------ autopilot: energy of the music -> presets */
+const AP = { on:false, every:32, fade:4, fx:false, looks:false, e:0, cls:-1, n:0, last:'', hot:0, ui:0, change:0 };
+try{ const j = JSON.parse(localStorage.getItem('fractalAuto') || 'null'); if(j){ AP.on = !!j.on; AP.fx = !!j.fx; AP.looks = !!j.looks; if([8,16,32,64].includes(j.every)) AP.every = j.every; if([0,1,2,4,8].includes(j.fade)) AP.fade = j.fade; } }catch(e){}
+{ const g = id => document.getElementById(id), sv = () => { try{ localStorage.setItem('fractalAuto', JSON.stringify({ on:AP.on, every:AP.every, fade:AP.fade, fx:AP.fx, looks:AP.looks })); }catch(e){} };
+  [['apOn','on'],['apFx','fx'],['apLooks','looks']].forEach(([i, k]) => { g(i).checked = AP[k]; g(i).onchange = e => { AP[k] = e.target.checked; AP.n = 0; sv(); }; });
+  [['apEvery','every'],['apFade','fade']].forEach(([i, k]) => { g(i).value = AP[k]; g(i).onchange = e => { AP[k] = +e.target.value; sv(); }; }); }
+function apPick(fast){
+  const tgt = [0.2, 0.5, 0.88][AP.cls], list = Object.keys(PRESETS).map(n => [n, Math.abs((PRESET_ENERGY[n] || 0.5) - tgt) + Math.random()*0.12]);
+  if(AP.looks) Object.keys(USERLK.looks).forEach(n => list.push(['u:' + n, Math.random()*0.3]));
+  const c = list.filter(x => x[0] !== AP.last).sort((a, b) => a[1] - b[1]).slice(0, 5), n = c[Math.random()*c.length|0][0]; AP.last = n; AP.n = 0;
+  const o = n.startsWith('u:') ? lkParams(n.slice(2)) : presetParams(n); if(!n.startsWith('u:')) o.hue = Math.random();
+  if(AP.fx){
+    const f = [['Slow melt','No effects','Neon haze'],['Infinite echo','Butterfly','Neon haze','No effects'],['Mandala tunnel','Mandala','Infinite echo','Neon haze']][AP.cls]; const x = FX_PRE[f[Math.random()*f.length|0]];
+    FX_KEYS.forEach(k => { if(k !== 'fxClean') o[k] = k in x ? x[k] : DEFAULTS[k]; });
+  }
+  const s = (fast ? Math.min(AP.fade, 0.5) : AP.fade)*(AU.period > 0 ? AU.period : 0.5); FADE.on = false; if(s > 0) fadeStart(o, s); else { applyParams(o); autoScale = 1; }
+}
+function apTick(dt){                    // uses the analysis of the previous frame
+  let sp = 0; for(let i = 0; i < 12; i++) sp += AU.spec[i]/12;
+  const live = !!(AU.an && (AU.src || AU.mediaOn)) || DEMO.on, now = performance.now()/1000;
+  AP.hot = live ? (AU.beatNow ? 1 : AP.hot*Math.exp(-dt/2.2)) : 0;
+  const e = live ? Math.min(1, 0.42*AU.rms + 0.45*sp + 0.40*Math.min(1, AP.hot*1.25)) : 0; AP.e += (e - AP.e)*(1 - Math.exp(-dt/1.6));
+  AP.ui += dt; if(AP.ui > 0.15){ AP.ui = 0; const el = document.getElementById('apE').firstElementChild; el.style.width = Math.round(AP.e*100) + '%';
+    const t = !AP.on ? '' : SEQ.on ? 'waiting: the sequence is playing' : !live ? 'waiting for the music: start it in Live > Audio' : ['calm','groove','peak'][Math.max(0, AP.cls)] + (AP.last ? '  ·  ' + AP.last.replace(/^u:/, '') : ''), s = document.getElementById('apStat'); if(s.textContent !== t) s.textContent = t; }
+  if(!AP.on || SEQ.on || !live || PD.freeze) return;
+  const lo = AP.cls === 0 ? 0.36 : 0.30, hi = AP.cls === 2 ? 0.56 : 0.63; let c = AU.calm > 1.5 ? 0 : AP.e < lo ? 0 : AP.e > hi ? 2 : 1;
+  if(AU.dropEvt){ AP.cls = 2; AP.e = Math.max(AP.e, 0.75); AP.change = 0; apPick(true); return; }
+  if(AU.period > 0 ? AU.tickNow : AU.beatNow) AP.n++;
+  AP.change = c !== AP.cls ? AP.change + dt : 0;
+  if(AP.cls < 0 || (AP.change > 1.2 && (AP.n >= 8 || c === 0))){ AP.cls = c; AP.change = 0; apPick(false); }
+  else if(AP.n >= AP.every) apPick(false);
+}
+
+/* ------------------------------------------------------------ MIDI: learn, then play */
+const MD = { acc:null, learn:false, sel:null, map:{}, q:new Map(), lbl:{} };
+const mdEl = id => document.getElementById(id), mdSay = t => { mdEl('mdStat').textContent = t; };
+try{ const j = JSON.parse(localStorage.getItem('fractalMidi') || '{}'); Object.keys(j || {}).slice(0, 300).forEach(k => { const v = j[k]; if(/^(cc|note):\d+:\d+$/.test(k) && v && (v.t === 'id' || v.t === 'act') && typeof v.k === 'string') MD.map[k] = { t:v.t, k:v.k, n:String(v.n || v.k).slice(0, 60) }; }); }catch(e){}
+const mdStore = () => { try{ localStorage.setItem('fractalMidi', JSON.stringify(MD.map)); }catch(e){} };
+const mdName = k => { const [t, c, n] = k.split(':'); return (t === 'cc' ? 'CC ' : 'Note ') + n + ' · ch ' + (+c + 1); };
+function mdRender(){
+  const h = mdEl('mdList'); h.textContent = '';
+  Object.keys(MD.map).forEach(k => { const r = document.createElement('div'); r.className = 'mdrow'; r.innerHTML = '<span></span><div></div><button class="sqmini" title="remove">✕</button>';
+    r.children[0].textContent = mdName(k); r.children[1].textContent = MD.map[k].n; r.children[2].onclick = () => { delete MD.map[k]; mdStore(); mdRender(); }; h.appendChild(r); });
+  mdEl('mdClear').style.display = Object.keys(MD.map).length ? '' : 'none';
+}
+function mdSelect(el){ if(MD.sel) MD.sel.classList.remove('lrn'); MD.sel = el; if(el) el.classList.add('lrn'); }
+function mdLearn(v){ MD.learn = v; document.body.classList.toggle('learn', v); mdEl('mdLearn').classList.toggle('on', v); mdEl('mdLearn').textContent = v ? 'Done' : 'Learn: assign a control'; mdSelect(null);
+  mdSay(v ? 'Click a slider, a menu, a pad or a preset in any tab, then move a knob or press a key on the controller.' : 'Ready.'); }
+const mdLabel = el => { if(el.dataset.act) return (el.closest('.pads') ? 'Pad: ' : '') + el.firstChild.textContent; const s = el.querySelector('label span') || el.querySelector('label'); const sec = el.closest('details'); return (sec ? sec.firstElementChild.textContent.trim() + ': ' : '') + (s ? s.textContent : el.dataset.id); };
+['pointerdown','click','keydown'].forEach(ev => panel.addEventListener(ev, e => {
+  if(!MD.learn) return; const el = e.target.closest('[data-id],[data-act]'); if(!el) return;
+  if(ev === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault(); e.stopPropagation(); mdSelect(el); mdSay('"' + mdLabel(el) + '" selected: now move a knob or press a key.');
+}, true));
+function mdMsg(e){
+  const [st, a, b] = e.data; const ty = st & 0xf0, ch = st & 15; let k, v, down;
+  if(ty === 0xb0){ k = 'cc:' + ch + ':' + a; v = b/127; down = b >= 64; }
+  else if(ty === 0x90 || ty === 0x80){ k = 'note:' + ch + ':' + a; down = ty === 0x90 && b > 0; v = down ? b/127 : 0; }
+  else return;
+  if(MD.learn){
+    if(!MD.sel || (ty !== 0xb0 && !down)) return;
+    const s = MD.sel; MD.map[k] = { t:s.dataset.act ? 'act' : 'id', k:s.dataset.act || s.dataset.id, n:mdLabel(s) }; mdStore(); mdRender(); mdSay(mdName(k) + ' → ' + mdLabel(s) + '. Pick another control, or press Done.'); return;
+  }
+  const m = MD.map[k]; if(!m) return;
+  if(m.t === 'act'){ if(ty === 0xb0){ if(m.on === down) return; m.on = down; } act(m.k, down); }
+  else MD.q.set(m.k, { v, note:ty !== 0xb0, down });
+}
+function mdFlush(){                     // at most one update per control and frame, however fast the knob sends
+  if(!MD.q.size) return;
+  MD.q.forEach((x, id) => {
+    const row = [...panel.querySelectorAll('[data-id]')].find(e => e.dataset.id === id), el = row && row.querySelector('input,select'); if(!el) return;
+    if(el.type === 'checkbox'){ const on = x.note ? (x.down ? !el.checked : el.checked) : x.v >= 0.5; if(on !== el.checked){ el.checked = on; el.dispatchEvent(new Event('change', { bubbles:true })); } }
+    else if(el.tagName === 'SELECT'){ const n = el.options.length; if(x.note && !x.down) return; const i = x.note ? (el.selectedIndex + 1) % n : Math.min(n - 1, Math.floor(x.v*n)); if(i !== el.selectedIndex){ el.selectedIndex = i; el.dispatchEvent(new Event('change', { bubbles:true })); } }
+    else if(el.type === 'range'){ if(x.note && !x.down) return; el.value = +el.min + (el.max - el.min)*x.v; el.dispatchEvent(new Event('input', { bubbles:true })); }
+  });
+  MD.q.clear();
+}
+function mdPorts(){ const n = []; MD.acc.inputs.forEach(i => { i.onmidimessage = mdMsg; if(i.state === 'connected') n.push(i.name || 'MIDI input'); }); mdEl('mdLearn').disabled = false; if(!MD.learn) mdSay(n.length ? 'Listening to: ' + n.join(', ') : 'No controller found: connect it, it is picked up automatically.'); }
+async function mdConnect(){
+  if(!navigator.requestMIDIAccess){ mdSay('This browser has no MIDI support: use Chrome, Edge or Firefox.'); return; }
+  try{ MD.acc = await navigator.requestMIDIAccess(); MD.acc.onstatechange = mdPorts; mdPorts(); mdEl('mdOn').classList.add('on'); mdEl('mdOn').textContent = 'MIDI connected'; try{ localStorage.setItem('fractalMidiOn', '1'); }catch(e){} }
+  catch(e){ mdSay('MIDI access denied: allow it for this page in the browser.'); }
+}
+mdEl('mdOn').onclick = mdConnect; mdEl('mdLearn').onclick = () => mdLearn(!MD.learn);
+mdEl('mdClear').onclick = () => { MD.map = {}; mdStore(); mdRender(); };
+mdRender();
+try{ if(localStorage.getItem('fractalMidiOn') && navigator.permissions) navigator.permissions.query({ name:'midi' }).then(p => { if(p.state === 'granted') mdConnect(); }, () => {}); }catch(e){}
+
 function mainLoop(){
   requestAnimationFrame(mainLoop);
   if(PJ.win && performance.now() - PJ.tick < 150) return;      // the projector window is driving the rendering
@@ -3572,13 +4431,15 @@ function mainLoop(){
 }
 function frame(now){
   let dt = Math.max(0, Math.min((now - last)/1000, 0.1)); last = now;
-  if(playing) T += dt * P.speed;
+  if(playing && !PD.freeze) T += dt * P.speed;
+  apTick(dt);
   auApply(dt);
   bgRandTick(dt);
   seqUpdate(dt);
   lgUpdate(dt);
   const anyHeld = slots.some(s => s.held);
-  if(!orbiting() && !anyHeld) yaw += dt * P.orbit;
+  liveTick(dt);
+  if(!orbiting() && !anyHeld && !PD.freeze) yaw += dt * P.orbit;
   stepSlots(dt);
 
   // quality governor
@@ -3594,6 +4455,7 @@ function frame(now){
   const wantScale = REC.forceEff || Math.max(0.2, P.scale * (P.auto ? autoScale : 1));
   if(Math.abs(wantScale-appliedScale)/appliedScale > 0.03 || canvas.width < 2 || Math.abs(viewW()*viewDpr()*wantScale - canvas.width) > 3 || Math.abs(viewH()*viewDpr()*wantScale - canvas.height) > 3) resize();
   gl.viewport(0, 0, curW, curH);
+  if(PD.freeze && FX.held){ fxEnd(dt); recFrame(); pjDraw(); auRestore(); return; }      // frozen picture: only the post FX keep running
 
   // morph (incommensurate sines -> smooth, non-repeating)
   const power = Math.max(1.6, P.powerBase + P.powerAmp*Math.sin(T*0.31));
@@ -3607,7 +4469,7 @@ function frame(now){
   const apS = P.apolS + P.apolAmp*Math.sin(T*0.13+2.0);
 
   // fractal weights (optionally breathing against each other)
-  const wv = [P.wBulb, P.wBox, P.wMenger, P.wSierp, P.wApol].map((w,i) =>
+  const wv = [P.wBulb, P.wBox, P.wMenger, P.wSierp, P.wApol, P.wKifs, P.wGyro, P.wQuat].map((w,i) =>
     w*(1 - P.cross + P.cross*(0.5+0.5*Math.sin(T*0.23 + i*1.7))));
 
   // camera basis
@@ -3630,7 +4492,10 @@ function frame(now){
   const sig = P.sqRadius;
 
   // fluid grid (re)allocation if the resolution changed
-  let fOn = fluid.ok && !!P.fluid;
+  const xl = xlUse(wv[5] >= 0.002 || wv[6] >= 0.002 || wv[7] >= 0.002 || !!P.flyOn || (P.lgOn && P.lgMat > 0));
+  if(!xl && wv[0] + wv[1] + wv[2] + wv[3] + wv[4] < 0.01) wv[0] = 1;      // extended shader still compiling: show something meanwhile
+  const fly = xl && !!P.flyOn;
+  let fOn = fluid.ok && !!P.fluid && !fly;
   if(fOn && fluid.N !== FSIZES[P.fluidRes|0]){
     try { allocFluid(FSIZES[P.fluidRes|0]); } catch(e){ fluid.ok = false; fluid.err = String(e && e.message || e).slice(0,160); }
     fOn = fluid.ok;
@@ -3666,6 +4531,7 @@ function frame(now){
   gl.uniform1f(U.uSqSigma, sig);
   gl.uniform1f(U.uSqBulge, P.bulge);
   gl.uniform1f(U.uSqLip, 1/(1 + 0.7*sum/sig)/(1 + 1.2*fw));
+  if(xl) xlUniforms(dt, wv, camRot, fly);
   gl.uniform1i(U.uProbe, 0);
   gl.uniform1i(U.uShSteps, 48);
   gl.uniform1i(U.uAOSteps, 6);
@@ -3682,7 +4548,7 @@ function frame(now){
   gl.uniform1f(U.uAO, P.ao);
   gl.uniform1f(U.uSpec, P.spec);
   gl.uniform1f(U.uRim, P.rim);
-  gl.uniform1f(U.uGlow, P.glow);
+  gl.uniform1f(U.uGlow, P.glow*(LG.glow === undefined ? 1 : LG.glow));
   gl.uniform1f(U.uFog, P.fog);
   gl.uniform1f(U.uExposure, P.exposure);
   gl.uniform1f(U.uHue, hue);
@@ -3707,12 +4573,15 @@ function frame(now){
     bindFluidTextures(false);
   }
   bgRender(dt, hue);
+  const fx = fxBegin();
+  gl.uniform1f(U.uMaskOut, fx ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   if(fOn && P.lines > 0) drawFlowLines(L, hue);
+  if(fx){ lfxDraw(dt, hue, fOn); fxEnd(dt); }
   recFrame();
   pjDraw();
 
-  hud.textContent = 'bulb power ' + power.toFixed(2) + '  fold ' + fold.toFixed(2) + '  twist ' + twist.toFixed(3) + (slots.length ? '  squish ' + slots.length : '') + (P.fluid ? (fluid.ok ? '  fluid ' + fluid.N + '³' : '  fluid n/a: ' + fluid.err) : '') +
+  hud.textContent = 'bulb power ' + power.toFixed(2) + '  fold ' + fold.toFixed(2) + '  twist ' + twist.toFixed(3) + (slots.length ? '  squish ' + slots.length : '') + (P.fluid ? (fluid.ok ? '  fluid ' + fluid.N + '³' : '  fluid n/a: ' + fluid.err) : '') + (FX.ok === false ? '  effects n/a: ' + FX.err : '') + (XL.state === 3 ? '  extra shapes n/a' : '') +
     '\n' + curW + '×' + curH + '  ' + shownFps.toFixed(0) + ' fps' + (P.auto ? '  (auto ' + Math.round(autoScale*100) + '%)' : '');
   auRestore();
 }
@@ -3917,7 +4786,7 @@ function exRange(host, label, min, max, step, get, set){
   const inp = row.querySelector('input'), out = row.querySelector('b');
   const sync = () => { if(document.activeElement === inp) return; const v = get(); out.textContent = fmt(v, step); inp.value = v; setFill(inp); };
   inp.addEventListener('input', () => { set(+inp.value); out.textContent = fmt(+inp.value, step); setFill(inp); recFrameUI(); });
-  exEl(host).appendChild(row); sync(); return sync;
+  row.dataset.id = 'ex:' + label; exEl(host).appendChild(row); sync(); return sync;
 }
 const exSyncs = [
   exRange('exCropSliders', 'Crop zoom', 1, 4, 0.01, () => EX.zoom, v => { EX.zoom = v; }),
